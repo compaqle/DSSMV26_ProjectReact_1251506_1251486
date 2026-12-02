@@ -1,22 +1,4 @@
-export interface CuidadosEspecie {
-  minTemp: number | null;
-  maxTemp: number | null;
-  minEnvHumid: number | null;
-  maxEnvHumid: number | null;
-  minLightLux: number | null;
-  maxLightLux: number | null;
-  minSoilMoist: number | null;
-  maxSoilMoist: number | null;
-  minSoilEc: number | null;
-  maxSoilEc: number | null;
-  categoria: string;
-  origem: string;
-  imagemUrl: string;
-}
-
-export function criarCuidadosEspecie(
-  params: Partial<CuidadosEspecie> = {},
-): CuidadosEspecie {
+export function criarCuidadosEspecie(params = {}) {
   return {
     minTemp: params.minTemp ?? null,
     maxTemp: params.maxTemp ?? null,

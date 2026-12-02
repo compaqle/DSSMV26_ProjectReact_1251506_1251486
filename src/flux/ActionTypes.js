@@ -1,4 +1,4 @@
-export const ActionTypes = {
+export const ActionTypes = Object.freeze({
   HORTA_CARREGAR: 'HORTA_CARREGAR',
   HORTA_CARREGADA: 'HORTA_CARREGADA',
   HORTA_ERRO: 'HORTA_ERRO',
@@ -12,6 +12,4 @@ export const ActionTypes = {
   REGISTO_ADICIONADO: 'REGISTO_ADICIONADO',
   METEOROLOGIA_CARREGAR: 'METEOROLOGIA_CARREGAR',
   METEOROLOGIA_CARREGADA: 'METEOROLOGIA_CARREGADA',
-} as const;
-
-export type ActionType = (typeof ActionTypes)[keyof typeof ActionTypes];
+});

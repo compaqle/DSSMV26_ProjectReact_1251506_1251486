@@ -1,14 +1,4 @@
-export interface Especie {
-  pid: string;
-  nomeCientifico: string;
-  apelido: string;
-}
-
-export function criarEspecie(params: {
-  pid: string;
-  nomeCientifico?: string | null;
-  apelido?: string | null;
-}): Especie {
+export function criarEspecie(params) {
   const pid = params.pid.trim();
   const nomeCientifico = params.nomeCientifico?.trim() || pid;
   const apelido = params.apelido?.trim() ?? '';
@@ -16,7 +6,7 @@ export function criarEspecie(params: {
   return { pid, nomeCientifico, apelido };
 }
 
-export function getNomeEspecie(especie: Especie): string {
+export function getNomeEspecie(especie) {
   if (
     especie.apelido &&
     especie.apelido.toLowerCase() !== especie.nomeCientifico.toLowerCase()

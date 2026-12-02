@@ -1,35 +1,23 @@
-export interface Action {
-  type: string;
-  payload?: unknown;
-}
-
-export type Callback = (action: Action) => void;
-
-interface Registration {
-  id: number;
-  callback: Callback;
-}
-
 export class Dispatcher {
-  private registrations: Registration[] = [];
-  private nextId = 1;
-  private dispatching = false;
+  registrations = [];
+  nextId = 1;
+  dispatching = false;
 
-  register(callback: Callback): number {
+  register(callback) {
     const id = this.nextId++;
     this.registrations.push({ id, callback });
     return id;
   }
 
-  unregister(id: number): void {
+  unregister(id) {
     this.registrations = this.registrations.filter(reg => reg.id !== id);
   }
 
-  isDispatching(): boolean {
+  isDispatching() {
     return this.dispatching;
   }
 
-  dispatch(action: Action): void {
+  dispatch(action) {
     if (!action || typeof action.type !== 'string' || action.type === '') {
       throw new Error('Action inválida: falta o campo type');
     }
