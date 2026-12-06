@@ -9,7 +9,11 @@ import {
   View,
 } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
-import { carregarHortas, selecionarHorta } from '../actions';
+import {
+  abrirCriarHorta,
+  carregarHortas,
+  selecionarHorta,
+} from '../actions';
 import { HortaCard } from '../components';
 
 export function HortasScreen() {
@@ -64,18 +68,29 @@ export function HortasScreen() {
           <Text style={styles.subtitulo}>As minhas hortas</Text>
         </View>
 
-        <Pressable
-          onPress={() => dispatch(carregarHortas())}
-          disabled={carregando}
-          style={({ pressed }) => [
-            styles.botaoAtualizar,
-            carregando && styles.botaoDesativado,
-            pressed && styles.botaoPressed,
-          ]}>
-          <Text style={styles.botaoAtualizarTexto}>
-            {carregando ? '...' : 'Atualizar'}
-          </Text>
-        </Pressable>
+        <View style={styles.headerActions}>
+          <Pressable
+            onPress={() => dispatch(abrirCriarHorta())}
+            style={({ pressed }) => [
+              styles.botaoNova,
+              pressed && styles.botaoPressed,
+            ]}>
+            <Text style={styles.botaoAtualizarTexto}>+ Nova</Text>
+          </Pressable>
+
+          <Pressable
+            onPress={() => dispatch(carregarHortas())}
+            disabled={carregando}
+            style={({ pressed }) => [
+              styles.botaoAtualizar,
+              carregando && styles.botaoDesativado,
+              pressed && styles.botaoPressed,
+            ]}>
+            <Text style={styles.botaoAtualizarTexto}>
+              {carregando ? '...' : 'Atualizar'}
+            </Text>
+          </Pressable>
+        </View>
       </View>
 
       {erro ? (
@@ -131,6 +146,11 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingRight: 12,
   },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
   titulo: {
     fontSize: 26,
     fontWeight: '800',
@@ -140,6 +160,12 @@ const styles = StyleSheet.create({
     fontSize: 15,
     marginTop: 2,
     color: '#415546',
+  },
+  botaoNova: {
+    backgroundColor: '#1B5E20',
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
   },
   botaoAtualizar: {
     backgroundColor: '#2E7D32',
