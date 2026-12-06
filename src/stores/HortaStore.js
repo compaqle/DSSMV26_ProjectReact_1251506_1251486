@@ -1,11 +1,61 @@
-import { AppDispatcher, FluxStore } from '../flux';
+import { ActionTypes, AppDispatcher, FluxStore } from '../flux';
 
 const initialState = {
   hortas: [],
+  hortaSelecionadaId: null,
+  carregando: false,
+  erro: null,
 };
 
-function hortaReducer(state = initialState) {
-  return state;
+function hortaReducer(state = initialState, action) {
+  if (!action) {
+    return state;
+  }
+
+  switch (action.type) {
+    case ActionTypes.HORTA_CARREGAR:
+      return {
+        ...state,
+        carregando: true,
+        erro: null,
+      };
+    case ActionTypes.HORTA_CARREGADA: {
+      const hortas = Array.isArray(action.hortas) ? action.hortas : [];
+      const selecionadaExiste =
+        state.hortaSelecionadaId !== null &&
+        hortas.some(horta => horta.id === state.hortaSelecionadaId);
+
+      return {
+        ...state,
+        hortas,
+        hortaSelecionadaId: selecionadaExiste ? state.hortaSelecionadaId : null,
+        carregando: false,
+        erro: null,
+      };
+    }
+    case ActionTypes.HORTA_ERRO:
+      return {
+        ...state,
+        carregando: false,
+        erro: action.erro || 'Erro ao carregar hortas.',
+      };
+    case ActionTypes.HORTA_SELECIONAR:
+      return {
+        ...state,
+        hortaSelecionadaId: action.hortaId ?? null,
+      };
+    default:
+      return state;
+  }
+}
+
+export function getHortaSelecionada(state) {
+  if (!state?.hortaSelecionadaId) {
+    return null;
+  }
+  return (
+    state.hortas.find(horta => horta.id === state.hortaSelecionadaId) ?? null
+  );
 }
 
 export function criarHorta(params) {
