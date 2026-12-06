@@ -5,6 +5,8 @@ const initialState = {
   hortaSelecionadaId: null,
   carregando: false,
   erro: null,
+  aCriar: false,
+  erroCriar: null,
 };
 
 function hortaReducer(state = initialState, action) {
@@ -38,6 +40,31 @@ function hortaReducer(state = initialState, action) {
         ...state,
         carregando: false,
         erro: action.erro || 'Erro ao carregar hortas.',
+      };
+    case ActionTypes.HORTA_CRIAR:
+      return {
+        ...state,
+        aCriar: true,
+        erroCriar: null,
+      };
+    case ActionTypes.HORTA_CRIADA: {
+      const novaHorta = action.horta;
+      const jaExiste =
+        novaHorta?.id &&
+        state.hortas.some(horta => horta.id === novaHorta.id);
+
+      return {
+        ...state,
+        hortas: novaHorta && !jaExiste ? [...state.hortas, novaHorta] : state.hortas,
+        aCriar: false,
+        erroCriar: null,
+      };
+    }
+    case ActionTypes.HORTA_CRIAR_ERRO:
+      return {
+        ...state,
+        aCriar: false,
+        erroCriar: action.erro || 'Erro ao criar horta.',
       };
     case ActionTypes.HORTA_SELECIONAR:
       return {

@@ -78,28 +78,6 @@ export function PlantasHortaPlaceholderScreen({ horta }) {
           </Text>
         ) : null}
       </View>
-
-      <View
-        style={[
-          styles.placeholderBox,
-          isDarkMode ? styles.cardDark : styles.cardLight,
-        ]}>
-        <Text
-          style={[
-            styles.placeholderTitulo,
-            isDarkMode ? styles.textPrimaryDark : styles.textPrimaryLight,
-          ]}>
-          Ecrã de plantas por implementar
-        </Text>
-        <Text
-          style={[
-            styles.placeholderTexto,
-            isDarkMode ? styles.textSecondaryDark : styles.textSecondaryLight,
-          ]}>
-          A horta está selecionada na HortaStore. No próximo passo serão
-          ligadas aqui as plantas associadas a esta horta.
-        </Text>
-      </View>
     </View>
   );
 }
@@ -169,20 +147,6 @@ const styles = StyleSheet.create({
   detalhe: {
     fontSize: 14,
     marginTop: 4,
-  },
-  placeholderBox: {
-    borderRadius: 12,
-    borderWidth: 1,
-    padding: 16,
-  },
-  placeholderTitulo: {
-    fontSize: 16,
-    fontWeight: '700',
-    marginBottom: 6,
-  },
-  placeholderTexto: {
-    fontSize: 14,
-    lineHeight: 20,
   },
   textPrimaryLight: {
     color: '#17231A',

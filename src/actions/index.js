@@ -1,1 +1,5 @@
-export { carregarHortas, selecionarHorta } from './hortaActions';
+export {
+  adicionarHorta,
+  carregarHortas,
+  selecionarHorta,
+} from './hortaActions';

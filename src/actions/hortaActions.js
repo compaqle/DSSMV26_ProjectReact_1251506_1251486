@@ -1,5 +1,5 @@
 import { ActionTypes, AppDispatcher } from '../flux';
-import { fetchHortas } from '../services';
+import { createHorta, fetchHortas } from '../services';
 
 export async function carregarHortas() {
   AppDispatcher.dispatch({
@@ -17,6 +17,27 @@ export async function carregarHortas() {
       type: ActionTypes.HORTA_ERRO,
       erro: error?.message || 'Erro ao carregar hortas.',
     });
+  }
+}
+
+export async function adicionarHorta(dadosHorta) {
+  AppDispatcher.dispatch({
+    type: ActionTypes.HORTA_CRIAR,
+  });
+
+  try {
+    const horta = await createHorta(dadosHorta);
+    AppDispatcher.dispatch({
+      type: ActionTypes.HORTA_CRIADA,
+      horta,
+    });
+    return true;
+  } catch (error) {
+    AppDispatcher.dispatch({
+      type: ActionTypes.HORTA_CRIAR_ERRO,
+      erro: error?.message || 'Erro ao criar horta.',
+    });
+    return false;
   }
 }
 

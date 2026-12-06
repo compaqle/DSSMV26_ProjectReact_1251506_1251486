@@ -4,4 +4,9 @@ export {
   restDbPut,
   restDbDelete,
 } from './restDbClient';
-export { fetchHortas, mapHortaFromDto } from './hortaService';
+export {
+  createHorta,
+  fetchHortas,
+  mapHortaFromDto,
+  mapHortaToDto,
+} from './hortaService';

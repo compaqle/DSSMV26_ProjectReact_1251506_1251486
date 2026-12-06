@@ -14,7 +14,7 @@ import { HortaCard } from '../components';
 import { useStore } from '../flux';
 import { HortaStore } from '../stores';
 
-export function HortasScreen() {
+export function HortasScreen({ onCriarHorta }) {
   const isDarkMode = useColorScheme() === 'dark';
   const { hortas, carregando, erro } = useStore(HortaStore);
 
@@ -92,18 +92,29 @@ export function HortasScreen() {
           </Text>
         </View>
 
-        <Pressable
-          onPress={carregarHortas}
-          disabled={carregando}
-          style={({ pressed }) => [
-            styles.botaoAtualizar,
-            carregando && styles.botaoDesativado,
-            pressed && styles.botaoPressed,
-          ]}>
-          <Text style={styles.botaoAtualizarTexto}>
-            {carregando ? 'A carregar...' : 'Atualizar'}
-          </Text>
-        </Pressable>
+        <View style={styles.headerActions}>
+          <Pressable
+            onPress={onCriarHorta}
+            style={({ pressed }) => [
+              styles.botaoNova,
+              pressed && styles.botaoPressed,
+            ]}>
+            <Text style={styles.botaoAtualizarTexto}>+ Nova</Text>
+          </Pressable>
+
+          <Pressable
+            onPress={carregarHortas}
+            disabled={carregando}
+            style={({ pressed }) => [
+              styles.botaoAtualizar,
+              carregando && styles.botaoDesativado,
+              pressed && styles.botaoPressed,
+            ]}>
+            <Text style={styles.botaoAtualizarTexto}>
+              {carregando ? '...' : 'Atualizar'}
+            </Text>
+          </Pressable>
+        </View>
       </View>
 
       {erro ? (
@@ -178,6 +189,11 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingRight: 12,
   },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
   titulo: {
     fontSize: 26,
     fontWeight: '800',
@@ -185,6 +201,12 @@ const styles = StyleSheet.create({
   subtitulo: {
     fontSize: 15,
     marginTop: 2,
+  },
+  botaoNova: {
+    backgroundColor: '#1B5E20',
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
   },
   botaoAtualizar: {
     backgroundColor: '#2E7D32',

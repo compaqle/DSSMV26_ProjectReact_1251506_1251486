@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   BackHandler,
   StatusBar,
@@ -8,29 +8,50 @@ import {
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { selecionarHorta } from './src/actions';
 import { useStore } from './src/flux';
-import { HortasScreen, PlantasHortaPlaceholderScreen } from './src/screens';
+import {
+  CriarHortaScreen,
+  HortasScreen,
+  PlantasHortaPlaceholderScreen,
+} from './src/screens';
 import { getHortaSelecionada, HortaStore } from './src/stores';
 
 function AppContent() {
   const isDarkMode = useColorScheme() === 'dark';
   const hortaState = useStore(HortaStore);
   const hortaSelecionada = getHortaSelecionada(hortaState);
+  const [aCriarHorta, setACriarHorta] = useState(false);
 
   useEffect(() => {
-    if (!hortaSelecionada) {
+    if (!hortaSelecionada && !aCriarHorta) {
       return undefined;
     }
 
     const subscription = BackHandler.addEventListener(
       'hardwareBackPress',
       () => {
+        if (aCriarHorta) {
+          setACriarHorta(false);
+          return true;
+        }
         selecionarHorta(null);
         return true;
       },
     );
 
     return () => subscription.remove();
-  }, [hortaSelecionada]);
+  }, [hortaSelecionada, aCriarHorta]);
+
+  let conteudo = <HortasScreen onCriarHorta={() => setACriarHorta(true)} />;
+  if (aCriarHorta) {
+    conteudo = (
+      <CriarHortaScreen
+        onCancelar={() => setACriarHorta(false)}
+        onConcluir={() => setACriarHorta(false)}
+      />
+    );
+  } else if (hortaSelecionada) {
+    conteudo = <PlantasHortaPlaceholderScreen horta={hortaSelecionada} />;
+  }
 
   return (
     <SafeAreaView
@@ -38,11 +59,7 @@ function AppContent() {
         styles.safeArea,
         isDarkMode ? styles.safeAreaDark : styles.safeAreaLight,
       ]}>
-      {hortaSelecionada ? (
-        <PlantasHortaPlaceholderScreen horta={hortaSelecionada} />
-      ) : (
-        <HortasScreen />
-      )}
+      {conteudo}
     </SafeAreaView>
   );
 }
