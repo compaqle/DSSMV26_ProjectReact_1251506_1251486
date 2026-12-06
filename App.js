@@ -1,18 +1,53 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
-
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
+import React, { useEffect } from 'react';
 import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+  BackHandler,
+  StatusBar,
+  StyleSheet,
+  useColorScheme,
+} from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { selecionarHorta } from './src/actions';
+import { useStore } from './src/flux';
+import { HortasScreen, PlantasHortaPlaceholderScreen } from './src/screens';
+import { getHortaSelecionada, HortaStore } from './src/stores';
 
-function App() {
+function AppContent() {
+  const isDarkMode = useColorScheme() === 'dark';
+  const hortaState = useStore(HortaStore);
+  const hortaSelecionada = getHortaSelecionada(hortaState);
+
+  useEffect(() => {
+    if (!hortaSelecionada) {
+      return undefined;
+    }
+
+    const subscription = BackHandler.addEventListener(
+      'hardwareBackPress',
+      () => {
+        selecionarHorta(null);
+        return true;
+      },
+    );
+
+    return () => subscription.remove();
+  }, [hortaSelecionada]);
+
+  return (
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        isDarkMode ? styles.safeAreaDark : styles.safeAreaLight,
+      ]}>
+      {hortaSelecionada ? (
+        <PlantasHortaPlaceholderScreen horta={hortaSelecionada} />
+      ) : (
+        <HortasScreen />
+      )}
+    </SafeAreaView>
+  );
+}
+
+export default function App() {
   const isDarkMode = useColorScheme() === 'dark';
 
   return (
@@ -23,23 +58,14 @@ function App() {
   );
 }
 
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
-
-  return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.js"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  container: {
+  safeArea: {
     flex: 1,
   },
+  safeAreaLight: {
+    backgroundColor: '#F4F8F4',
+  },
+  safeAreaDark: {
+    backgroundColor: '#101612',
+  },
 });
-
-export default App;
