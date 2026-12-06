@@ -1,13 +1,3 @@
-import { AppDispatcher, FluxStore } from '../flux';
-
-const initialState = {
-  meteorologia: null,
-};
-
-function meteorologiaReducer(state = initialState) {
-  return state;
-}
-
 export function criarMeteorologia(params) {
   return {
     temperatura: params.temperatura,
@@ -31,9 +21,3 @@ export function getHumidadeSolo(meteo) {
 export function setHumidadeSolo(meteo, humidadeSolo) {
   return { ...meteo, humidadeSolo };
 }
-
-export const MeteorologiaStore = new FluxStore(
-  AppDispatcher,
-  meteorologiaReducer,
-  initialState,
-);

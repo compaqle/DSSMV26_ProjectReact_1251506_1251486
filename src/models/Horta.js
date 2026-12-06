@@ -1,13 +1,3 @@
-import { AppDispatcher, FluxStore } from '../flux';
-
-const initialState = {
-  hortas: [],
-};
-
-function hortaReducer(state = initialState) {
-  return state;
-}
-
 export function criarHorta(params) {
   return {
     ...(params.id ? { id: params.id } : {}),
@@ -36,9 +26,3 @@ export function setLocalizacaoHorta(horta, latitude, longitude, localizacao) {
     ...(localizacao?.trim() ? { localizacao: localizacao.trim() } : {}),
   };
 }
-
-export const HortaStore = new FluxStore(
-  AppDispatcher,
-  hortaReducer,
-  initialState,
-);
