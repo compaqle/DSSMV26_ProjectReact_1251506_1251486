@@ -1,0 +1,1 @@
+export { HortaCard } from './HortaCard';

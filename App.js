@@ -1,45 +1,60 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
-
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
+import React, { useEffect } from 'react';
+import { BackHandler, StatusBar, StyleSheet } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { Provider, useDispatch, useSelector } from 'react-redux';
+import { selecionarHorta } from './src/actions';
+import { selectHortaSelecionada } from './src/reducers';
 import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+  HortasScreen,
+  PlantasHortaPlaceholderScreen,
+} from './src/screens';
+import store from './src/store';
 
-function App() {
-  const isDarkMode = useColorScheme() === 'dark';
+function AppContent() {
+  const dispatch = useDispatch();
+  const hortaSelecionada = useSelector(selectHortaSelecionada);
+
+  useEffect(() => {
+    if (!hortaSelecionada) {
+      return undefined;
+    }
+
+    const subscription = BackHandler.addEventListener(
+      'hardwareBackPress',
+      () => {
+        dispatch(selecionarHorta(null));
+        return true;
+      },
+    );
+
+    return () => subscription.remove();
+  }, [dispatch, hortaSelecionada]);
 
   return (
-    <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
-    </SafeAreaProvider>
+    <SafeAreaView style={styles.safeArea}>
+      {hortaSelecionada ? (
+        <PlantasHortaPlaceholderScreen horta={hortaSelecionada} />
+      ) : (
+        <HortasScreen />
+      )}
+    </SafeAreaView>
   );
 }
 
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
-
+export default function App() {
   return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.js"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
+    <Provider store={store}>
+      <SafeAreaProvider>
+        <StatusBar barStyle="dark-content" />
+        <AppContent />
+      </SafeAreaProvider>
+    </Provider>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  safeArea: {
     flex: 1,
+    backgroundColor: '#F4F8F4',
   },
 });
-
-export default App;
