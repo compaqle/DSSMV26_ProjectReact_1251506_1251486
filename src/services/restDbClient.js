@@ -2,45 +2,73 @@ import { getRestDbConfig } from '../config';
 
 const DEFAULT_TIMEOUT_MS = 15000;
 
-async function restDbRequest(
-  path,
-  { method = 'GET', body, timeoutMs = DEFAULT_TIMEOUT_MS } = {},
-) {
-  const { baseUrl, apikey } = getRestDbConfig();
-  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+function normalizarCaminho(path) {
+  if (path.startsWith('/')) {
+    return path;
+  }
+  return `/${path}`;
+}
+
+async function restDbRequest(path, options) {
+  let method = 'GET';
+  let body;
+  let timeoutMs = DEFAULT_TIMEOUT_MS;
+
+  if (options !== null && options !== undefined) {
+    if (options.method !== undefined) {
+      method = options.method;
+    }
+    body = options.body;
+    if (options.timeoutMs !== undefined) {
+      timeoutMs = options.timeoutMs;
+    }
+  }
+
+  const config = getRestDbConfig();
   const controller = new AbortController();
-  const timerId = setTimeout(() => controller.abort(), timeoutMs);
+  const timerId = setTimeout(function abortar() {
+    controller.abort();
+  }, timeoutMs);
 
   const headers = {
-    'x-apikey': apikey,
+    'x-apikey': config.apikey,
     Accept: 'application/json',
   };
 
+  let corpoEnviado;
   if (body !== undefined) {
     headers['Content-Type'] = 'application/json';
+    corpoEnviado = JSON.stringify(body);
   }
 
   try {
-    const response = await fetch(`${baseUrl}${normalizedPath}`, {
+    const response = await fetch(`${config.baseUrl}${normalizarCaminho(path)}`, {
       method,
       headers,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: corpoEnviado,
       signal: controller.signal,
     });
 
     const text = await response.text();
+
     if (!response.ok) {
-      throw new Error(`HTTP ${response.status}: ${text || 'Erro no servidor'}`);
+      let detalhe = text;
+      if (detalhe === '') {
+        detalhe = 'Erro no servidor';
+      }
+      throw new Error(`HTTP ${response.status}: ${detalhe}`);
     }
 
-    if (!text) {
+    if (text === '') {
       return null;
     }
 
     return JSON.parse(text);
   } catch (error) {
-    if (error?.name === 'AbortError') {
-      throw new Error('Tempo limite excedido ao comunicar com o RestDB.');
+    if (error !== null && error !== undefined) {
+      if (error.name === 'AbortError') {
+        throw new Error('Tempo limite excedido ao comunicar com o RestDB.');
+      }
     }
     throw error;
   } finally {

@@ -9,6 +9,19 @@ const initialState = {
   erroCriar: null,
 };
 
+function mensagemDeErro(erroRecebido, mensagemPorOmissao) {
+  if (typeof erroRecebido === 'string' && erroRecebido !== '') {
+    return erroRecebido;
+  }
+  return mensagemPorOmissao;
+}
+
+function existeHorta(hortas, hortaId) {
+  return hortas.some(function mesmaHorta(horta) {
+    return horta.id === hortaId;
+  });
+}
+
 function hortaReducer(state = initialState, action) {
   if (!action) {
     return state;
@@ -22,15 +35,22 @@ function hortaReducer(state = initialState, action) {
         erro: null,
       };
     case ActionTypes.HORTA_CARREGADA: {
-      const hortas = Array.isArray(action.hortas) ? action.hortas : [];
-      const selecionadaExiste =
-        state.hortaSelecionadaId !== null &&
-        hortas.some(horta => horta.id === state.hortaSelecionadaId);
+      let hortas = [];
+      if (Array.isArray(action.hortas)) {
+        hortas = action.hortas;
+      }
+
+      let hortaSelecionadaId = null;
+      if (state.hortaSelecionadaId !== null) {
+        if (existeHorta(hortas, state.hortaSelecionadaId)) {
+          hortaSelecionadaId = state.hortaSelecionadaId;
+        }
+      }
 
       return {
         ...state,
         hortas,
-        hortaSelecionadaId: selecionadaExiste ? state.hortaSelecionadaId : null,
+        hortaSelecionadaId,
         carregando: false,
         erro: null,
       };
@@ -39,7 +59,7 @@ function hortaReducer(state = initialState, action) {
       return {
         ...state,
         carregando: false,
-        erro: action.erro || 'Erro ao carregar hortas.',
+        erro: mensagemDeErro(action.erro, 'Erro ao carregar as hortas.'),
       };
     case ActionTypes.HORTA_CRIAR:
       return {
@@ -49,13 +69,17 @@ function hortaReducer(state = initialState, action) {
       };
     case ActionTypes.HORTA_CRIADA: {
       const novaHorta = action.horta;
-      const jaExiste =
-        novaHorta?.id &&
-        state.hortas.some(horta => horta.id === novaHorta.id);
+      let hortas = state.hortas;
+
+      if (novaHorta !== null && novaHorta !== undefined) {
+        if (!existeHorta(state.hortas, novaHorta.id)) {
+          hortas = [...state.hortas, novaHorta];
+        }
+      }
 
       return {
         ...state,
-        hortas: novaHorta && !jaExiste ? [...state.hortas, novaHorta] : state.hortas,
+        hortas,
         aCriar: false,
         erroCriar: null,
       };
@@ -64,34 +88,61 @@ function hortaReducer(state = initialState, action) {
       return {
         ...state,
         aCriar: false,
-        erroCriar: action.erro || 'Erro ao criar horta.',
+        erroCriar: mensagemDeErro(action.erro, 'Erro ao criar a horta.'),
       };
-    case ActionTypes.HORTA_SELECIONAR:
+    case ActionTypes.HORTA_SELECIONAR: {
+      let hortaId = action.hortaId;
+      if (hortaId === undefined) {
+        hortaId = null;
+      }
+
       return {
         ...state,
-        hortaSelecionadaId: action.hortaId ?? null,
+        hortaSelecionadaId: hortaId,
       };
+    }
     default:
       return state;
   }
 }
 
 export function getHortaSelecionada(state) {
-  if (!state?.hortaSelecionadaId) {
+  if (
+    state.hortaSelecionadaId === null ||
+    state.hortaSelecionadaId === undefined
+  ) {
     return null;
   }
-  return (
-    state.hortas.find(horta => horta.id === state.hortaSelecionadaId) ?? null
-  );
+
+  const horta = state.hortas.find(function mesmaHorta(item) {
+    return item.id === state.hortaSelecionadaId;
+  });
+
+  if (horta === undefined) {
+    return null;
+  }
+
+  return horta;
 }
 
 export function criarHorta(params) {
+  let id = null;
+  if (params.id !== null && params.id !== undefined) {
+    id = params.id;
+  }
+
+  let localizacao = null;
+  if (params.localizacao !== null && params.localizacao !== undefined) {
+    const texto = params.localizacao.trim();
+    if (texto !== '') {
+      localizacao = texto;
+    }
+  }
+
   return {
-    ...(params.id ? { id: params.id } : {}),
+    id,
     nome: params.nome.trim(),
-    ...(params.localizacao?.trim()
-      ? { localizacao: params.localizacao.trim() }
-      : {}),
+    localizacao,
     latitude: params.latitude,
     longitude: params.longitude,
   };
@@ -106,11 +157,19 @@ export function setNomeHorta(horta, nome) {
 }
 
 export function setLocalizacaoHorta(horta, latitude, longitude, localizacao) {
+  let localizacaoNormalizada = null;
+  if (localizacao !== null && localizacao !== undefined) {
+    const texto = localizacao.trim();
+    if (texto !== '') {
+      localizacaoNormalizada = texto;
+    }
+  }
+
   return {
     ...horta,
     latitude,
     longitude,
-    ...(localizacao?.trim() ? { localizacao: localizacao.trim() } : {}),
+    localizacao: localizacaoNormalizada,
   };
 }
 

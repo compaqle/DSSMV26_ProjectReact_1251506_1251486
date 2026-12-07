@@ -1,57 +1,99 @@
-import { criarHorta } from '../stores/HortaStore';
 import { restDbGet, restDbPost } from './restDbClient';
 
 function toNumberOrNull(value) {
   if (value === null || value === undefined || value === '') {
     return null;
   }
-  const normalized =
-    typeof value === 'string' ? value.trim().replace(',', '.') : value;
-  if (normalized === '') {
+
+  let normalizado = value;
+  if (typeof value === 'string') {
+    normalizado = value.trim().replace(',', '.');
+  }
+
+  if (normalizado === '') {
     return null;
   }
-  const num = Number(normalized);
-  return Number.isFinite(num) ? num : null;
+
+  const numero = Number(normalizado);
+  if (!Number.isFinite(numero)) {
+    return null;
+  }
+
+  return numero;
+}
+
+function toTextOrNull(value) {
+  if (typeof value !== 'string') {
+    return null;
+  }
+
+  const texto = value.trim();
+  if (texto === '') {
+    return null;
+  }
+
+  return texto;
+}
+
+function toIdOuNulo(dto) {
+  if (dto._id !== null && dto._id !== undefined) {
+    return dto._id;
+  }
+  if (dto.id !== null && dto.id !== undefined) {
+    return dto.id;
+  }
+  return null;
 }
 
 export function mapHortaFromDto(dto) {
-  return criarHorta({
-    id: dto._id ?? dto.id,
-    nome: dto.nome ?? 'Horta sem nome',
-    localizacao: dto.localizacao ?? '',
+  let nome = toTextOrNull(dto.nome);
+  if (nome === null) {
+    nome = 'Horta sem nome';
+  }
+
+  return {
+    id: toIdOuNulo(dto),
+    nome,
+    localizacao: toTextOrNull(dto.localizacao),
     latitude: toNumberOrNull(dto.latitude),
     longitude: toNumberOrNull(dto.longitude),
-  });
+  };
 }
 
 export function mapHortaToDto(horta) {
-  return {
+  const dto = {
     nome: horta.nome,
-    ...(horta.localizacao ? { localizacao: horta.localizacao } : {}),
-    latitude: horta.latitude ?? null,
-    longitude: horta.longitude ?? null,
+    latitude: toNumberOrNull(horta.latitude),
+    longitude: toNumberOrNull(horta.longitude),
   };
+
+  const localizacao = toTextOrNull(horta.localizacao);
+  if (localizacao !== null) {
+    dto.localizacao = localizacao;
+  }
+
+  return dto;
 }
 
 export async function fetchHortas() {
   const data = await restDbGet('/horta');
+
   if (!Array.isArray(data)) {
     return [];
   }
-  return data.map(mapHortaFromDto);
+
+  return data.map(function mapear(dto) {
+    return mapHortaFromDto(dto);
+  });
 }
 
 export async function createHorta(params) {
-  const novaHorta = criarHorta({
-    nome: params.nome,
-    localizacao: params.localizacao,
-    latitude: toNumberOrNull(params.latitude),
-    longitude: toNumberOrNull(params.longitude),
-  });
+  const dto = mapHortaToDto(params);
+  const created = await restDbPost('/horta', dto);
 
-  const created = await restDbPost('/horta', mapHortaToDto(novaHorta));
-  if (created && typeof created === 'object') {
+  if (created !== null && typeof created === 'object') {
     return mapHortaFromDto(created);
   }
-  return novaHorta;
+
+  return mapHortaFromDto(dto);
 }

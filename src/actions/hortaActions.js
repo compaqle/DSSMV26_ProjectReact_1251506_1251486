@@ -1,6 +1,19 @@
 import { ActionTypes, AppDispatcher } from '../flux';
 import { createHorta, fetchHortas } from '../services';
 
+function mensagemDeErro(erroRecebido, mensagemPorOmissao) {
+  if (erroRecebido !== null && erroRecebido !== undefined) {
+    if (
+      typeof erroRecebido.message === 'string' &&
+      erroRecebido.message !== ''
+    ) {
+      return erroRecebido.message;
+    }
+  }
+
+  return mensagemPorOmissao;
+}
+
 export async function carregarHortas() {
   AppDispatcher.dispatch({
     type: ActionTypes.HORTA_CARREGAR,
@@ -15,7 +28,7 @@ export async function carregarHortas() {
   } catch (error) {
     AppDispatcher.dispatch({
       type: ActionTypes.HORTA_ERRO,
-      erro: error?.message || 'Erro ao carregar hortas.',
+      erro: mensagemDeErro(error, 'Erro ao carregar as hortas.'),
     });
   }
 }
@@ -35,7 +48,7 @@ export async function adicionarHorta(dadosHorta) {
   } catch (error) {
     AppDispatcher.dispatch({
       type: ActionTypes.HORTA_CRIAR_ERRO,
-      erro: error?.message || 'Erro ao criar horta.',
+      erro: mensagemDeErro(error, 'Erro ao criar a horta.'),
     });
     return false;
   }

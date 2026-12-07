@@ -1,10 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import {
-  BackHandler,
-  StatusBar,
-  StyleSheet,
-  useColorScheme,
-} from 'react-native';
+import { BackHandler, StyleSheet } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { selecionarHorta } from './src/actions';
 import { useStore } from './src/flux';
@@ -16,60 +11,65 @@ import {
 import { getHortaSelecionada, HortaStore } from './src/stores';
 
 function AppContent() {
-  const isDarkMode = useColorScheme() === 'dark';
   const hortaState = useStore(HortaStore);
   const hortaSelecionada = getHortaSelecionada(hortaState);
   const [aCriarHorta, setACriarHorta] = useState(false);
 
-  useEffect(() => {
-    if (!hortaSelecionada && !aCriarHorta) {
-      return undefined;
-    }
+  useEffect(
+    function tratarBotaoFisico() {
+      if (!hortaSelecionada && !aCriarHorta) {
+        return undefined;
+      }
 
-    const subscription = BackHandler.addEventListener(
-      'hardwareBackPress',
-      () => {
+      function voltarAtras() {
         if (aCriarHorta) {
           setACriarHorta(false);
           return true;
         }
+
         selecionarHorta(null);
         return true;
-      },
-    );
+      }
 
-    return () => subscription.remove();
-  }, [hortaSelecionada, aCriarHorta]);
+      const subscription = BackHandler.addEventListener(
+        'hardwareBackPress',
+        voltarAtras,
+      );
 
-  let conteudo = <HortasScreen onCriarHorta={() => setACriarHorta(true)} />;
+      return function cancelarSubscricao() {
+        subscription.remove();
+      };
+    },
+    [hortaSelecionada, aCriarHorta],
+  );
+
+  function abrirCriarHorta() {
+    setACriarHorta(true);
+  }
+
+  function fecharCriarHorta() {
+    setACriarHorta(false);
+  }
+
+  let conteudo = <HortasScreen onCriarHorta={abrirCriarHorta} />;
+
   if (aCriarHorta) {
     conteudo = (
       <CriarHortaScreen
-        onCancelar={() => setACriarHorta(false)}
-        onConcluir={() => setACriarHorta(false)}
+        onCancelar={fecharCriarHorta}
+        onConcluir={fecharCriarHorta}
       />
     );
   } else if (hortaSelecionada) {
     conteudo = <PlantasHortaPlaceholderScreen horta={hortaSelecionada} />;
   }
 
-  return (
-    <SafeAreaView
-      style={[
-        styles.safeArea,
-        isDarkMode ? styles.safeAreaDark : styles.safeAreaLight,
-      ]}>
-      {conteudo}
-    </SafeAreaView>
-  );
+  return <SafeAreaView style={styles.safeArea}>{conteudo}</SafeAreaView>;
 }
 
 export default function App() {
-  const isDarkMode = useColorScheme() === 'dark';
-
   return (
     <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
       <AppContent />
     </SafeAreaProvider>
   );
@@ -78,11 +78,5 @@ export default function App() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-  },
-  safeAreaLight: {
-    backgroundColor: '#F4F8F4',
-  },
-  safeAreaDark: {
-    backgroundColor: '#101612',
   },
 });

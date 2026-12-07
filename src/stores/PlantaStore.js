@@ -8,15 +8,43 @@ function plantaReducer(state = initialState) {
   return state;
 }
 
+function textoOpcional(valor) {
+  if (valor === null || valor === undefined) {
+    return null;
+  }
+
+  const texto = valor.trim();
+  if (texto === '') {
+    return null;
+  }
+
+  return texto;
+}
+
 export function criarPlanta(params) {
+  let id = null;
+  if (params.id !== null && params.id !== undefined) {
+    id = params.id;
+  }
+
+  let ultimaRega = params.ultimaRega;
+  if (ultimaRega === null || ultimaRega === undefined) {
+    ultimaRega = 0;
+  }
+
+  let diario = [];
+  if (Array.isArray(params.diario)) {
+    diario = [...params.diario];
+  }
+
   return {
-    ...(params.id ? { id: params.id } : {}),
+    id,
     hortaId: params.hortaId,
     nome: params.nome.trim(),
     especie: params.especie.trim(),
-    ...(params.pid?.trim() ? { pid: params.pid.trim() } : {}),
-    ultimaRega: params.ultimaRega ?? 0,
-    diario: params.diario ? [...params.diario] : [],
+    pid: textoOpcional(params.pid),
+    ultimaRega,
+    diario,
   };
 }
 
@@ -37,11 +65,26 @@ export function setDiarioPlanta(planta, diario) {
 }
 
 export function criarRegistoDiario(params) {
+  let id = null;
+  if (params.id !== null && params.id !== undefined) {
+    id = params.id;
+  }
+
+  let dataHora = params.dataHora;
+  if (dataHora === null || dataHora === undefined) {
+    dataHora = Date.now();
+  }
+
+  let fotoBase64 = params.fotoBase64;
+  if (typeof fotoBase64 !== 'string') {
+    fotoBase64 = '';
+  }
+
   return {
-    ...(params.id ? { id: params.id } : {}),
+    id,
     texto: params.texto.trim(),
-    dataHora: params.dataHora ?? Date.now(),
-    fotoBase64: params.fotoBase64 ?? '',
+    dataHora,
+    fotoBase64,
   };
 }
 

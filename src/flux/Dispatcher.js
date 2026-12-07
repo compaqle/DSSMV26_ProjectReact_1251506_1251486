@@ -4,13 +4,16 @@ export class Dispatcher {
   dispatching = false;
 
   register(callback) {
-    const id = this.nextId++;
+    const id = this.nextId;
+    this.nextId = this.nextId + 1;
     this.registrations.push({ id, callback });
     return id;
   }
 
   unregister(id) {
-    this.registrations = this.registrations.filter(reg => reg.id !== id);
+    this.registrations = this.registrations.filter(function diferente(reg) {
+      return reg.id !== id;
+    });
   }
 
   isDispatching() {
@@ -21,9 +24,11 @@ export class Dispatcher {
     if (!action || typeof action.type !== 'string' || action.type === '') {
       throw new Error('Action inválida: falta o campo type');
     }
+
     if (this.dispatching) {
       throw new Error('Dispatch não pode ser chamado dentro de um dispatch');
     }
+
     this.dispatching = true;
     try {
       for (const reg of this.registrations.slice()) {
