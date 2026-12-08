@@ -9,8 +9,8 @@ import {
   Text,
   View,
 } from 'react-native';
-import { adicionarHorta } from '../actions';
-import { BotaoVoltar, CampoTexto, ErroBox } from '../components';
+import { adicionarHorta, detetarLocalizacao } from '../actions';
+import { BotaoAcao, BotaoVoltar, CampoTexto, ErroBox } from '../components';
 import { useStore } from '../flux';
 import { HortaStore } from '../stores';
 
@@ -29,8 +29,13 @@ function parseCoordenada(valor) {
   return { vazio: false, valido: true, numero };
 }
 
+function formatarCoordenada(numero) {
+  return numero.toFixed(6).replace('.', ',');
+}
+
 export function CriarHortaScreen({ onCancelar, onConcluir }) {
-  const { aCriar, erroCriar } = useStore(HortaStore);
+  const { aCriar, erroCriar, aDetetarLocalizacao, erroLocalizacao } =
+    useStore(HortaStore);
 
   const [nome, setNome] = useState('');
   const [localizacao, setLocalizacao] = useState('');
@@ -87,6 +92,19 @@ export function CriarHortaScreen({ onCancelar, onConcluir }) {
     setNome(texto);
   }
 
+  async function detetar() {
+    setErroValidacao(null);
+
+    const coordenadas = await detetarLocalizacao();
+
+    if (coordenadas === null) {
+      return;
+    }
+
+    setLatitude(formatarCoordenada(coordenadas.latitude));
+    setLongitude(formatarCoordenada(coordenadas.longitude));
+  }
+
   function alterarLocalizacao(texto) {
     setLocalizacao(texto);
   }
@@ -102,6 +120,8 @@ export function CriarHortaScreen({ onCancelar, onConcluir }) {
   let mensagemErro = null;
   if (erroValidacao !== null) {
     mensagemErro = erroValidacao;
+  } else if (erroLocalizacao !== null) {
+    mensagemErro = erroLocalizacao;
   } else if (erroCriar !== null) {
     mensagemErro = erroCriar;
   }
@@ -114,6 +134,17 @@ export function CriarHortaScreen({ onCancelar, onConcluir }) {
   let conteudoBotao = <Text>Guardar horta</Text>;
   if (aCriar) {
     conteudoBotao = <ActivityIndicator size="small" />;
+  }
+
+  let conteudoBotaoLocalizacao = (
+    <BotaoAcao
+      titulo="Detetar localização"
+      onPress={detetar}
+      desativado={aCriar}
+    />
+  );
+  if (aDetetarLocalizacao) {
+    conteudoBotaoLocalizacao = <ActivityIndicator size="small" />;
   }
 
   let comportamentoTeclado;
@@ -149,6 +180,10 @@ export function CriarHortaScreen({ onCancelar, onConcluir }) {
           editable={!aCriar}
         />
 
+        <View style={styles.botaoLocalizacao}>
+          {conteudoBotaoLocalizacao}
+        </View>
+
         <View style={styles.coordenadasRow}>
           <View style={styles.coordenadaCol}>
             <CampoTexto
@@ -175,7 +210,7 @@ export function CriarHortaScreen({ onCancelar, onConcluir }) {
 
         <Pressable
           onPress={guardarHorta}
-          disabled={aCriar}
+          disabled={aCriar || aDetetarLocalizacao}
           accessibilityRole="button">
           {conteudoBotao}
         </Pressable>
@@ -197,6 +232,9 @@ const styles = StyleSheet.create({
   },
   coordenadasRow: {
     flexDirection: 'row',
+  },
+  botaoLocalizacao: {
+    marginBottom: 8,
   },
   coordenadaCol: {
     flex: 1,

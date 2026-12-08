@@ -10,3 +10,7 @@ export {
   mapHortaFromDto,
   mapHortaToDto,
 } from './hortaService';
+export {
+  obterCoordenadas,
+  pedirPermissaoLocalizacao,
+} from './localizacaoService';

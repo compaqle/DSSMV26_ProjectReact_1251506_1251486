@@ -7,6 +7,8 @@ const initialState = {
   erro: null,
   aCriar: false,
   erroCriar: null,
+  aDetetarLocalizacao: false,
+  erroLocalizacao: null,
 };
 
 function mensagemDeErro(erroRecebido, mensagemPorOmissao) {
@@ -101,6 +103,27 @@ function hortaReducer(state = initialState, action) {
         hortaSelecionadaId: hortaId,
       };
     }
+    case ActionTypes.HORTA_LOCALIZACAO_DETETAR:
+      return {
+        ...state,
+        aDetetarLocalizacao: true,
+        erroLocalizacao: null,
+      };
+    case ActionTypes.HORTA_LOCALIZACAO_DETETADA:
+      return {
+        ...state,
+        aDetetarLocalizacao: false,
+        erroLocalizacao: null,
+      };
+    case ActionTypes.HORTA_LOCALIZACAO_ERRO:
+      return {
+        ...state,
+        aDetetarLocalizacao: false,
+        erroLocalizacao: mensagemDeErro(
+          action.erro,
+          'Não foi possível obter a localização.',
+        ),
+      };
     default:
       return state;
   }

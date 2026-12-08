@@ -1,5 +1,5 @@
 import { ActionTypes, AppDispatcher } from '../flux';
-import { createHorta, fetchHortas } from '../services';
+import { createHorta, fetchHortas, obterCoordenadas } from '../services';
 
 function mensagemDeErro(erroRecebido, mensagemPorOmissao) {
   if (erroRecebido !== null && erroRecebido !== undefined) {
@@ -59,4 +59,25 @@ export function selecionarHorta(hortaId) {
     type: ActionTypes.HORTA_SELECIONAR,
     hortaId,
   });
+}
+
+export async function detetarLocalizacao() {
+  AppDispatcher.dispatch({
+    type: ActionTypes.HORTA_LOCALIZACAO_DETETAR,
+  });
+
+  try {
+    const coordenadas = await obterCoordenadas();
+    AppDispatcher.dispatch({
+      type: ActionTypes.HORTA_LOCALIZACAO_DETETADA,
+      coordenadas,
+    });
+    return coordenadas;
+  } catch (error) {
+    AppDispatcher.dispatch({
+      type: ActionTypes.HORTA_LOCALIZACAO_ERRO,
+      erro: mensagemDeErro(error, 'Não foi possível obter a localização.'),
+    });
+    return null;
+  }
 }
