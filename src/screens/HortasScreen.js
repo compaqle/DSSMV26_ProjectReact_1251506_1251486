@@ -19,7 +19,7 @@ function chaveHorta(horta) {
 const COR_FUNDO = '#000000';
 const COR_TEXTO = '#FFFFFF';
 
-export function HortasScreen({ onCriarHorta }) {
+export function HortasScreen({ onCriarHorta, onAbrirHorta }) {
   const { hortas, carregando, erro } = useStore(HortaStore);
 
   useEffect(function carregarAoAbrir() {
@@ -43,6 +43,10 @@ export function HortasScreen({ onCriarHorta }) {
     }
 
     selecionarHorta(horta.id);
+
+    if (onAbrirHorta !== null && onAbrirHorta !== undefined) {
+      onAbrirHorta();
+    }
   }
 
   function renderHorta(info) {

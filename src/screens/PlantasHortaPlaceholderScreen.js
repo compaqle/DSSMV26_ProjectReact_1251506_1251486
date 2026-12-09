@@ -1,13 +1,12 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { selecionarHorta } from '../actions';
 import { BotaoVoltar } from '../components';
 
 const COR_FUNDO = '#000000';
 const COR_TEXTO = '#FFFFFF';
 const COR_VERDE = '#2E7D32';
 
-export function PlantasHortaPlaceholderScreen({ horta }) {
+export function PlantasHortaPlaceholderScreen({ horta, onVoltar }) {
   let blocoLocalizacao = null;
   if (typeof horta.localizacao === 'string' && horta.localizacao !== '') {
     blocoLocalizacao = (
@@ -25,7 +24,9 @@ export function PlantasHortaPlaceholderScreen({ horta }) {
   }
 
   function fecharHorta() {
-    selecionarHorta(null);
+    if (onVoltar !== null && onVoltar !== undefined) {
+      onVoltar();
+    }
   }
 
   return (

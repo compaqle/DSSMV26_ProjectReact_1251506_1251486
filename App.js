@@ -4,32 +4,48 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { selecionarHorta } from './src/actions';
 import { useStore } from './src/flux';
 import {
+  AvisosScreen,
   CriarHortaScreen,
   HortasScreen,
+  MenuScreen,
   PlantasHortaPlaceholderScreen,
 } from './src/screens';
 import { getHortaSelecionada, HortaStore } from './src/stores';
 
 const COR_FUNDO = '#000000';
 
+const ECRAS = Object.freeze({
+  MENU: 'MENU',
+  HORTAS: 'HORTAS',
+  CRIAR_HORTA: 'CRIAR_HORTA',
+  PLANTAS: 'PLANTAS',
+  AVISOS: 'AVISOS',
+});
+
 function AppContent() {
   const hortaState = useStore(HortaStore);
   const hortaSelecionada = getHortaSelecionada(hortaState);
-  const [aCriarHorta, setACriarHorta] = useState(false);
+  const [ecra, setEcra] = useState(ECRAS.MENU);
 
   useEffect(
     function tratarBotaoFisico() {
-      if (!hortaSelecionada && !aCriarHorta) {
+      if (ecra === ECRAS.MENU) {
         return undefined;
       }
 
       function voltarAtras() {
-        if (aCriarHorta) {
-          setACriarHorta(false);
+        if (ecra === ECRAS.PLANTAS) {
+          selecionarHorta(null);
+          setEcra(ECRAS.HORTAS);
           return true;
         }
 
-        selecionarHorta(null);
+        if (ecra === ECRAS.CRIAR_HORTA) {
+          setEcra(ECRAS.HORTAS);
+          return true;
+        }
+
+        setEcra(ECRAS.MENU);
         return true;
       }
 
@@ -42,28 +58,60 @@ function AppContent() {
         subscription.remove();
       };
     },
-    [hortaSelecionada, aCriarHorta],
+    [ecra],
   );
 
+  function abrirHortas() {
+    setEcra(ECRAS.HORTAS);
+  }
+
   function abrirCriarHorta() {
-    setACriarHorta(true);
+    setEcra(ECRAS.CRIAR_HORTA);
   }
 
-  function fecharCriarHorta() {
-    setACriarHorta(false);
+  function abrirPlantas() {
+    setEcra(ECRAS.PLANTAS);
   }
 
-  let conteudo = <HortasScreen onCriarHorta={abrirCriarHorta} />;
+  function abrirAvisos() {
+    setEcra(ECRAS.AVISOS);
+  }
 
-  if (aCriarHorta) {
+  function abrirMenu() {
+    setEcra(ECRAS.MENU);
+  }
+
+  function voltarAHortas() {
+    selecionarHorta(null);
+    setEcra(ECRAS.HORTAS);
+  }
+
+  let conteudo = null;
+
+  if (ecra === ECRAS.MENU) {
     conteudo = (
-      <CriarHortaScreen
-        onCancelar={fecharCriarHorta}
-        onConcluir={fecharCriarHorta}
+      <MenuScreen onAbrirHortas={abrirHortas} onAbrirAvisos={abrirAvisos} />
+    );
+  } else if (ecra === ECRAS.AVISOS) {
+    conteudo = <AvisosScreen onVoltar={abrirMenu} />;
+  } else if (ecra === ECRAS.CRIAR_HORTA) {
+    conteudo = (
+      <CriarHortaScreen onCancelar={voltarAHortas} onConcluir={voltarAHortas} />
+    );
+  } else if (ecra === ECRAS.PLANTAS && hortaSelecionada !== null) {
+    conteudo = (
+      <PlantasHortaPlaceholderScreen
+        horta={hortaSelecionada}
+        onVoltar={voltarAHortas}
       />
     );
-  } else if (hortaSelecionada) {
-    conteudo = <PlantasHortaPlaceholderScreen horta={hortaSelecionada} />;
+  } else {
+    conteudo = (
+      <HortasScreen
+        onCriarHorta={abrirCriarHorta}
+        onAbrirHorta={abrirPlantas}
+      />
+    );
   }
 
   return (
