@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { BackHandler, StyleSheet } from 'react-native';
+import { BackHandler, StatusBar, StyleSheet } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { selecionarHorta } from './src/actions';
 import { useStore } from './src/flux';
@@ -9,6 +9,8 @@ import {
   PlantasHortaPlaceholderScreen,
 } from './src/screens';
 import { getHortaSelecionada, HortaStore } from './src/stores';
+
+const COR_FUNDO = '#000000';
 
 function AppContent() {
   const hortaState = useStore(HortaStore);
@@ -64,7 +66,12 @@ function AppContent() {
     conteudo = <PlantasHortaPlaceholderScreen horta={hortaSelecionada} />;
   }
 
-  return <SafeAreaView style={styles.safeArea}>{conteudo}</SafeAreaView>;
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <StatusBar barStyle="light-content" backgroundColor={COR_FUNDO} />
+      {conteudo}
+    </SafeAreaView>
+  );
 }
 
 export default function App() {
@@ -78,5 +85,6 @@ export default function App() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
+    backgroundColor: COR_FUNDO,
   },
 });

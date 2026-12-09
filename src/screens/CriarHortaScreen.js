@@ -14,6 +14,10 @@ import { BotaoAcao, BotaoVoltar, CampoTexto, ErroBox } from '../components';
 import { useStore } from '../flux';
 import { HortaStore } from '../stores';
 
+const COR_FUNDO = '#000000';
+const COR_TEXTO = '#FFFFFF';
+const COR_VERDE = '#2E7D32';
+
 function parseCoordenada(valor) {
   const limpo = valor.trim().replace(',', '.');
 
@@ -131,9 +135,9 @@ export function CriarHortaScreen({ onCancelar, onConcluir }) {
     blocoErro = <ErroBox mensagem={mensagemErro} />;
   }
 
-  let conteudoBotao = <Text>Guardar horta</Text>;
+  let conteudoBotao = <Text style={styles.textoBotaoGuardar}>Guardar horta</Text>;
   if (aCriar) {
-    conteudoBotao = <ActivityIndicator size="small" />;
+    conteudoBotao = <ActivityIndicator size="small" color={COR_TEXTO} />;
   }
 
   let conteudoBotaoLocalizacao = (
@@ -144,7 +148,7 @@ export function CriarHortaScreen({ onCancelar, onConcluir }) {
     />
   );
   if (aDetetarLocalizacao) {
-    conteudoBotaoLocalizacao = <ActivityIndicator size="small" />;
+    conteudoBotaoLocalizacao = <ActivityIndicator size="small" color={COR_TEXTO} />;
   }
 
   let comportamentoTeclado;
@@ -159,7 +163,7 @@ export function CriarHortaScreen({ onCancelar, onConcluir }) {
         keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
           <BotaoVoltar onPress={onCancelar} desativado={aCriar} />
-          <Text>Nova Horta</Text>
+          <Text style={styles.titulo}>Nova Horta</Text>
         </View>
 
         {blocoErro}
@@ -211,7 +215,8 @@ export function CriarHortaScreen({ onCancelar, onConcluir }) {
         <Pressable
           onPress={guardarHorta}
           disabled={aCriar || aDetetarLocalizacao}
-          accessibilityRole="button">
+          accessibilityRole="button"
+          style={styles.botaoGuardar}>
           {conteudoBotao}
         </Pressable>
       </ScrollView>
@@ -222,21 +227,44 @@ export function CriarHortaScreen({ onCancelar, onConcluir }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: COR_FUNDO,
   },
   scrollContent: {
     padding: 16,
+    paddingBottom: 32,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
+    marginBottom: 20,
+  },
+  titulo: {
+    color: COR_TEXTO,
+    fontSize: 20,
+    fontWeight: '700',
+    marginLeft: 12,
   },
   coordenadasRow: {
     flexDirection: 'row',
+    gap: 12,
   },
   botaoLocalizacao: {
-    marginBottom: 8,
+    marginBottom: 16,
   },
   coordenadaCol: {
     flex: 1,
+  },
+  botaoGuardar: {
+    backgroundColor: COR_VERDE,
+    paddingVertical: 14,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 8,
+  },
+  textoBotaoGuardar: {
+    color: COR_TEXTO,
+    fontSize: 16,
+    fontWeight: '600',
   },
 });

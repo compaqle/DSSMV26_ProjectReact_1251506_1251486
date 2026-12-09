@@ -16,6 +16,9 @@ function chaveHorta(horta) {
   return String(horta.id);
 }
 
+const COR_FUNDO = '#000000';
+const COR_TEXTO = '#FFFFFF';
+
 export function HortasScreen({ onCriarHorta }) {
   const { hortas, carregando, erro } = useStore(HortaStore);
 
@@ -52,8 +55,8 @@ export function HortasScreen({ onCriarHorta }) {
     if (carregando) {
       return (
         <View style={styles.estadoCentro}>
-          <ActivityIndicator size="large" />
-          <Text>A carregar as hortas...</Text>
+          <ActivityIndicator size="large" color={COR_TEXTO} />
+          <Text style={styles.textoEstado}>A carregar as hortas...</Text>
         </View>
       );
     }
@@ -64,7 +67,7 @@ export function HortasScreen({ onCriarHorta }) {
 
     return (
       <View style={styles.estadoCentro}>
-        <Text>Ainda não existem hortas registadas.</Text>
+        <Text style={styles.textoEstado}>Ainda não existem hortas registadas.</Text>
       </View>
     );
   }
@@ -93,8 +96,7 @@ export function HortasScreen({ onCriarHorta }) {
     <View style={styles.container}>
       <View style={styles.header}>
         <View>
-          <Text>PlantKeep</Text>
-          <Text>As minhas hortas</Text>
+          <Text style={styles.titulo}>As minhas hortas</Text>
         </View>
 
         <View style={styles.headerActions}>
@@ -116,7 +118,12 @@ export function HortasScreen({ onCriarHorta }) {
         contentContainerStyle={estiloConteudoLista}
         ListEmptyComponent={renderVazio}
         refreshControl={
-          <RefreshControl refreshing={aAtualizar} onRefresh={carregarHortas} />
+          <RefreshControl
+            refreshing={aAtualizar}
+            onRefresh={carregarHortas}
+            tintColor={COR_TEXTO}
+            colors={[COR_TEXTO]}
+          />
         }
       />
     </View>
@@ -126,19 +133,29 @@ export function HortasScreen({ onCriarHorta }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: COR_FUNDO,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: 16,
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 12,
   },
   headerActions: {
     flexDirection: 'row',
+    gap: 8,
+  },
+  titulo: {
+    color: COR_TEXTO,
+    fontSize: 22,
+    fontWeight: '700',
   },
   listaContent: {
     paddingHorizontal: 16,
-    paddingBottom: 16,
+    paddingTop: 4,
+    paddingBottom: 24,
   },
   listaVaziaContent: {
     flexGrow: 1,
@@ -147,5 +164,12 @@ const styles = StyleSheet.create({
   },
   estadoCentro: {
     alignItems: 'center',
+    padding: 16,
+  },
+  textoEstado: {
+    color: COR_TEXTO,
+    fontSize: 15,
+    marginTop: 12,
+    textAlign: 'center',
   },
 });

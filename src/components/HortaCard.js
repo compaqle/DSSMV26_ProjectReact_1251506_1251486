@@ -1,5 +1,8 @@
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+const COR_VERDE = '#2E7D32';
+const COR_TEXTO = '#FFFFFF';
 
 function formatarCoordenadas(latitude, longitude) {
   if (typeof latitude !== 'number' || typeof longitude !== 'number') {
@@ -14,12 +17,14 @@ export function HortaCard({ horta, onPress }) {
 
   let blocoLocalizacao = null;
   if (typeof horta.localizacao === 'string' && horta.localizacao !== '') {
-    blocoLocalizacao = <Text>{horta.localizacao}</Text>;
+    blocoLocalizacao = (
+      <Text style={styles.detalhe}>{horta.localizacao}</Text>
+    );
   }
 
   let blocoCoordenadas = null;
   if (coordenadas !== null) {
-    blocoCoordenadas = <Text>GPS: {coordenadas}</Text>;
+    blocoCoordenadas = <Text style={styles.detalhe}>GPS: {coordenadas}</Text>;
   }
 
   function abrirHorta() {
@@ -27,13 +32,48 @@ export function HortaCard({ horta, onPress }) {
   }
 
   return (
-    <Pressable onPress={abrirHorta} accessibilityRole="button">
-      <View>
-        <Text>{horta.nome}</Text>
-        <Text>Abrir ›</Text>
+    <Pressable
+      onPress={abrirHorta}
+      accessibilityRole="button"
+      style={styles.cartao}>
+      <View style={styles.linhaTitulo}>
+        <Text style={styles.nome}>{horta.nome}</Text>
+        <Text style={styles.abrir}>Abrir ›</Text>
       </View>
       {blocoLocalizacao}
       {blocoCoordenadas}
     </Pressable>
   );
 }
+
+const styles = StyleSheet.create({
+  cartao: {
+    backgroundColor: COR_VERDE,
+    padding: 16,
+    borderRadius: 12,
+    marginBottom: 12,
+  },
+  linhaTitulo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 8,
+  },
+  nome: {
+    color: COR_TEXTO,
+    fontSize: 17,
+    fontWeight: '700',
+    flexShrink: 1,
+  },
+  abrir: {
+    color: COR_TEXTO,
+    fontSize: 14,
+    fontWeight: '600',
+    marginLeft: 12,
+  },
+  detalhe: {
+    color: COR_TEXTO,
+    fontSize: 14,
+    marginTop: 4,
+  },
+});

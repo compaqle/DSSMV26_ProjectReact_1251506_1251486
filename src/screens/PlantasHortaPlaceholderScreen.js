@@ -3,16 +3,22 @@ import { StyleSheet, Text, View } from 'react-native';
 import { selecionarHorta } from '../actions';
 import { BotaoVoltar } from '../components';
 
+const COR_FUNDO = '#000000';
+const COR_TEXTO = '#FFFFFF';
+const COR_VERDE = '#2E7D32';
+
 export function PlantasHortaPlaceholderScreen({ horta }) {
   let blocoLocalizacao = null;
   if (typeof horta.localizacao === 'string' && horta.localizacao !== '') {
-    blocoLocalizacao = <Text>Localização: {horta.localizacao}</Text>;
+    blocoLocalizacao = (
+      <Text style={styles.detalhe}>Localização: {horta.localizacao}</Text>
+    );
   }
 
   let blocoCoordenadas = null;
   if (typeof horta.latitude === 'number' && typeof horta.longitude === 'number') {
     blocoCoordenadas = (
-      <Text>
+      <Text style={styles.detalhe}>
         Coordenadas: {horta.latitude.toFixed(4)}, {horta.longitude.toFixed(4)}
       </Text>
     );
@@ -26,11 +32,11 @@ export function PlantasHortaPlaceholderScreen({ horta }) {
     <View style={styles.container}>
       <View style={styles.header}>
         <BotaoVoltar onPress={fecharHorta} />
-        <Text>Plantas da Horta</Text>
+        <Text style={styles.titulo}>Plantas da Horta</Text>
       </View>
 
-      <View>
-        <Text>{horta.nome}</Text>
+      <View style={styles.cartao}>
+        <Text style={styles.nome}>{horta.nome}</Text>
         {blocoLocalizacao}
         {blocoCoordenadas}
       </View>
@@ -42,9 +48,33 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 16,
+    backgroundColor: COR_FUNDO,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
+    marginBottom: 20,
+  },
+  titulo: {
+    color: COR_TEXTO,
+    fontSize: 20,
+    fontWeight: '700',
+    marginLeft: 12,
+  },
+  cartao: {
+    backgroundColor: COR_VERDE,
+    padding: 16,
+    borderRadius: 12,
+  },
+  nome: {
+    color: COR_TEXTO,
+    fontSize: 18,
+    fontWeight: '700',
+    marginBottom: 8,
+  },
+  detalhe: {
+    color: COR_TEXTO,
+    fontSize: 14,
+    marginTop: 4,
   },
 });
