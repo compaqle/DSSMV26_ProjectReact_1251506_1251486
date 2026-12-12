@@ -5,11 +5,11 @@ import { BotaoVoltar } from '../components';
 const COR_FUNDO = '#000000';
 const COR_TEXTO = '#FFFFFF';
 
-export function AvisosScreen({ onVoltar }) {
+export function AvisosScreen(props) {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <BotaoVoltar onPress={onVoltar} />
+        <BotaoVoltar onPress={props.onVoltar} />
         <Text style={styles.titulo}>Avisos Meteorológicos</Text>
       </View>
 

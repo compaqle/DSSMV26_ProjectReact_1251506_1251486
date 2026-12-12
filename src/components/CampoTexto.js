@@ -5,24 +5,17 @@ const COR_VERDE = '#2E7D32';
 const COR_TEXTO = '#FFFFFF';
 const COR_PLACEHOLDER = '#C8E6C9';
 
-export function CampoTexto({
-  label,
-  valor,
-  onChangeText,
-  placeholder,
-  keyboardType,
-  editable,
-}) {
+export function CampoTexto(props) {
   return (
     <View style={styles.container}>
-      <Text style={styles.label}>{label}</Text>
+      <Text style={styles.label}>{props.label}</Text>
       <TextInput
-        value={valor}
-        onChangeText={onChangeText}
-        placeholder={placeholder}
+        value={props.valor}
+        onChangeText={props.onChangeText}
+        placeholder={props.placeholder}
         placeholderTextColor={COR_PLACEHOLDER}
-        keyboardType={keyboardType}
-        editable={editable}
+        keyboardType={props.keyboardType}
+        editable={props.editable}
         style={styles.campo}
       />
     </View>

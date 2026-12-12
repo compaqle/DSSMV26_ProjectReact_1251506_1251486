@@ -5,7 +5,7 @@ import { BotaoAcao } from '../components';
 const COR_FUNDO = '#000000';
 const COR_TEXTO = '#FFFFFF';
 
-export function MenuScreen({ onAbrirHortas, onAbrirAvisos }) {
+export function MenuScreen(props) {
   return (
     <View style={styles.container}>
       <Text style={styles.titulo}>PlantKeep</Text>
@@ -13,12 +13,12 @@ export function MenuScreen({ onAbrirHortas, onAbrirAvisos }) {
       <View style={styles.botoes}>
         <BotaoAcao
           titulo="Ver hortas"
-          onPress={onAbrirHortas}
+          onPress={props.onAbrirHortas}
           desativado={false}
         />
         <BotaoAcao
           titulo="Ver avisos meteorológicos"
-          onPress={onAbrirAvisos}
+          onPress={props.onAbrirAvisos}
           desativado={false}
         />
       </View>

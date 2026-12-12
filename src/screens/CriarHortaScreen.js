@@ -37,7 +37,7 @@ function formatarCoordenada(numero) {
   return numero.toFixed(6).replace('.', ',');
 }
 
-export function CriarHortaScreen({ onCancelar, onConcluir }) {
+export function CriarHortaScreen(props) {
   const { aCriar, erroCriar, aDetetarLocalizacao, erroLocalizacao } =
     useStore(HortaStore);
 
@@ -88,7 +88,7 @@ export function CriarHortaScreen({ onCancelar, onConcluir }) {
     });
 
     if (sucesso) {
-      onConcluir();
+      props.onConcluir();
     }
   }
 
@@ -162,7 +162,7 @@ export function CriarHortaScreen({ onCancelar, onConcluir }) {
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
-          <BotaoVoltar onPress={onCancelar} desativado={aCriar} />
+          <BotaoVoltar onPress={props.onCancelar} desativado={aCriar} />
           <Text style={styles.titulo}>Nova Horta</Text>
         </View>
 

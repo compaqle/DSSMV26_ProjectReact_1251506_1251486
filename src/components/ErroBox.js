@@ -5,12 +5,12 @@ const COR_ERRO = '#B3261E';
 const COR_TEXTO = '#FFFFFF';
 const COR_VERDE = '#2E7D32';
 
-export function ErroBox({ mensagem, onRepetir }) {
+export function ErroBox(props) {
   let botaoRepetir = null;
-  if (onRepetir !== null && onRepetir !== undefined) {
+  if (props.onRepetir !== null && props.onRepetir !== undefined) {
     botaoRepetir = (
       <Pressable
-        onPress={onRepetir}
+        onPress={props.onRepetir}
         accessibilityRole="button"
         style={styles.botao}>
         <Text style={styles.textoBotao}>Tentar novamente</Text>
@@ -20,7 +20,7 @@ export function ErroBox({ mensagem, onRepetir }) {
 
   return (
     <View style={styles.caixa}>
-      <Text style={styles.mensagem}>{mensagem}</Text>
+      <Text style={styles.mensagem}>{props.mensagem}</Text>
       {botaoRepetir}
     </View>
   );

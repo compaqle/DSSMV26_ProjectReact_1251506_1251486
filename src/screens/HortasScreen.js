@@ -19,7 +19,7 @@ function chaveHorta(horta) {
 const COR_FUNDO = '#000000';
 const COR_TEXTO = '#FFFFFF';
 
-export function HortasScreen({ onCriarHorta, onAbrirHorta }) {
+export function HortasScreen(props) {
   const { hortas, carregando, erro } = useStore(HortaStore);
 
   useEffect(function carregarAoAbrir() {
@@ -44,8 +44,8 @@ export function HortasScreen({ onCriarHorta, onAbrirHorta }) {
 
     selecionarHorta(horta.id);
 
-    if (onAbrirHorta !== null && onAbrirHorta !== undefined) {
-      onAbrirHorta();
+    if (props.onAbrirHorta !== null && props.onAbrirHorta !== undefined) {
+      props.onAbrirHorta();
     }
   }
 
@@ -104,7 +104,7 @@ export function HortasScreen({ onCriarHorta, onAbrirHorta }) {
         </View>
 
         <View style={styles.headerActions}>
-          <BotaoAcao titulo="+ Nova" onPress={onCriarHorta} desativado={false} />
+          <BotaoAcao titulo="+ Nova" onPress={props.onCriarHorta} desativado={false} />
           <BotaoAcao
             titulo={textoAtualizar}
             onPress={carregarHortas}

@@ -6,26 +6,26 @@ const COR_FUNDO = '#000000';
 const COR_TEXTO = '#FFFFFF';
 const COR_VERDE = '#2E7D32';
 
-export function PlantasHortaPlaceholderScreen({ horta, onVoltar }) {
+export function PlantasHortaPlaceholderScreen(props) {
   let blocoLocalizacao = null;
-  if (typeof horta.localizacao === 'string' && horta.localizacao !== '') {
+  if (typeof props.horta.localizacao === 'string' && props.horta.localizacao !== '') {
     blocoLocalizacao = (
-      <Text style={styles.detalhe}>Localização: {horta.localizacao}</Text>
+      <Text style={styles.detalhe}>Localização: {props.horta.localizacao}</Text>
     );
   }
 
   let blocoCoordenadas = null;
-  if (typeof horta.latitude === 'number' && typeof horta.longitude === 'number') {
+  if (typeof props.horta.latitude === 'number' && typeof props.horta.longitude === 'number') {
     blocoCoordenadas = (
       <Text style={styles.detalhe}>
-        Coordenadas: {horta.latitude.toFixed(4)}, {horta.longitude.toFixed(4)}
+        Coordenadas: {props.horta.latitude.toFixed(4)}, {props.horta.longitude.toFixed(4)}
       </Text>
     );
   }
 
   function fecharHorta() {
-    if (onVoltar !== null && onVoltar !== undefined) {
-      onVoltar();
+    if (props.onVoltar !== null && props.onVoltar !== undefined) {
+      props.onVoltar();
     }
   }
 
@@ -37,7 +37,7 @@ export function PlantasHortaPlaceholderScreen({ horta, onVoltar }) {
       </View>
 
       <View style={styles.cartao}>
-        <Text style={styles.nome}>{horta.nome}</Text>
+        <Text style={styles.nome}>{props.horta.nome}</Text>
         {blocoLocalizacao}
         {blocoCoordenadas}
       </View>

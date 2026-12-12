@@ -4,14 +4,14 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 const COR_VERDE = '#2E7D32';
 const COR_TEXTO = '#FFFFFF';
 
-export function BotaoAcao({ titulo, onPress, desativado }) {
+export function BotaoAcao(props) {
   return (
     <Pressable
-      onPress={onPress}
-      disabled={desativado}
+      onPress={props.onPress}
+      disabled={props.desativado}
       accessibilityRole="button"
       style={styles.botao}>
-      <Text style={styles.texto}>{titulo}</Text>
+      <Text style={styles.texto}>{props.titulo}</Text>
     </Pressable>
   );
 }

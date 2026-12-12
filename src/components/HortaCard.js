@@ -12,13 +12,13 @@ function formatarCoordenadas(latitude, longitude) {
   return `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
 }
 
-export function HortaCard({ horta, onPress }) {
-  const coordenadas = formatarCoordenadas(horta.latitude, horta.longitude);
+export function HortaCard(props) {
+  const coordenadas = formatarCoordenadas(props.horta.latitude, props.horta.longitude);
 
   let blocoLocalizacao = null;
-  if (typeof horta.localizacao === 'string' && horta.localizacao !== '') {
+  if (typeof props.horta.localizacao === 'string' && props.horta.localizacao !== '') {
     blocoLocalizacao = (
-      <Text style={styles.detalhe}>{horta.localizacao}</Text>
+      <Text style={styles.detalhe}>{props.horta.localizacao}</Text>
     );
   }
 
@@ -28,7 +28,7 @@ export function HortaCard({ horta, onPress }) {
   }
 
   function abrirHorta() {
-    onPress(horta);
+    props.onPress(props.horta);
   }
 
   return (
@@ -37,7 +37,7 @@ export function HortaCard({ horta, onPress }) {
       accessibilityRole="button"
       style={styles.cartao}>
       <View style={styles.linhaTitulo}>
-        <Text style={styles.nome}>{horta.nome}</Text>
+        <Text style={styles.nome}>{props.horta.nome}</Text>
         <Text style={styles.abrir}>Abrir ›</Text>
       </View>
       {blocoLocalizacao}

@@ -4,11 +4,11 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 const COR_VERDE = '#2E7D32';
 const COR_TEXTO = '#FFFFFF';
 
-export function BotaoVoltar({ onPress, desativado }) {
+export function BotaoVoltar(props) {
   return (
     <Pressable
-      onPress={onPress}
-      disabled={desativado}
+      onPress={props.onPress}
+      disabled={props.desativado}
       accessibilityRole="button"
       style={styles.botao}>
       <Text style={styles.texto}>‹ Voltar</Text>
