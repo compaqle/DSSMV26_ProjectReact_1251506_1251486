@@ -32,8 +32,6 @@ export function setHumidadeSolo(meteo, humidadeSolo) {
   return { ...meteo, humidadeSolo };
 }
 
-export const MeteorologiaStore = new FluxStore(
-  AppDispatcher,
-  meteorologiaReducer,
-  initialState,
-);
+export function criarMeteorologiaStore() {
+  return new FluxStore(AppDispatcher, meteorologiaReducer, initialState);
+}

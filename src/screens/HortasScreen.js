@@ -8,9 +8,9 @@ import {
   View,
 } from 'react-native';
 import { carregarHortas, selecionarHorta } from '../actions';
-import { BotaoAcao, ErroBox, HortaCard } from '../components';
+import { BotaoAcao, BotaoVoltar, ErroBox, HortaCard } from '../components';
 import { useStore } from '../flux';
-import { HortaStore } from '../stores';
+import { getStores } from '../stores';
 
 function chaveHorta(horta) {
   return String(horta.id);
@@ -20,10 +20,10 @@ const COR_FUNDO = '#000000';
 const COR_TEXTO = '#FFFFFF';
 
 export function HortasScreen(props) {
-  const { hortas, carregando, erro } = useStore(HortaStore);
+  const { hortas, carregando, erro } = useStore(getStores().horta);
 
   useEffect(function carregarAoAbrir() {
-    const estadoAtual = HortaStore.getState();
+    const estadoAtual = getStores().horta.getState();
     if (estadoAtual.hortas.length > 0) {
       return;
     }
@@ -99,8 +99,11 @@ export function HortasScreen(props) {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <View>
-          <Text style={styles.titulo}>As minhas hortas</Text>
+        <View style={styles.headerTitulo}>
+          <BotaoVoltar onPress={props.onVoltar} desativado={false} />
+          <Text style={[styles.titulo, styles.tituloComVoltar]}>
+            As minhas hortas
+          </Text>
         </View>
 
         <View style={styles.headerActions}>
@@ -146,6 +149,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 16,
     paddingBottom: 12,
+  },
+  headerTitulo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  tituloComVoltar: {
+    marginLeft: 12,
   },
   headerActions: {
     flexDirection: 'row',

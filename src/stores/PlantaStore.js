@@ -100,8 +100,6 @@ export function setFotoRegisto(registo, fotoBase64) {
   return { ...registo, fotoBase64 };
 }
 
-export const PlantaStore = new FluxStore(
-  AppDispatcher,
-  plantaReducer,
-  initialState,
-);
+export function criarPlantaStore() {
+  return new FluxStore(AppDispatcher, plantaReducer, initialState);
+}

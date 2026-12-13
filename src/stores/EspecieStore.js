@@ -75,8 +75,6 @@ export function criarCuidadosEspecie(params) {
   };
 }
 
-export const EspecieStore = new FluxStore(
-  AppDispatcher,
-  especieReducer,
-  initialState,
-);
+export function criarEspecieStore() {
+  return new FluxStore(AppDispatcher, especieReducer, initialState);
+}

@@ -12,7 +12,7 @@ import {
 import { adicionarHorta, detetarLocalizacao } from '../actions';
 import { BotaoAcao, BotaoVoltar, CampoTexto, ErroBox } from '../components';
 import { useStore } from '../flux';
-import { HortaStore } from '../stores';
+import { getStores } from '../stores';
 
 const COR_FUNDO = '#000000';
 const COR_TEXTO = '#FFFFFF';
@@ -39,7 +39,7 @@ function formatarCoordenada(numero) {
 
 export function CriarHortaScreen(props) {
   const { aCriar, erroCriar, aDetetarLocalizacao, erroLocalizacao } =
-    useStore(HortaStore);
+    useStore(getStores().horta);
 
   const [nome, setNome] = useState('');
   const [localizacao, setLocalizacao] = useState('');

@@ -31,8 +31,6 @@ export function criarAviso(params) {
   };
 }
 
-export const AvisoStore = new FluxStore(
-  AppDispatcher,
-  avisoReducer,
-  initialState,
-);
+export function criarAvisoStore() {
+  return new FluxStore(AppDispatcher, avisoReducer, initialState);
+}

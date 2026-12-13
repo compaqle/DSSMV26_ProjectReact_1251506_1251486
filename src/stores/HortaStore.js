@@ -196,8 +196,6 @@ export function setLocalizacaoHorta(horta, latitude, longitude, localizacao) {
   };
 }
 
-export const HortaStore = new FluxStore(
-  AppDispatcher,
-  hortaReducer,
-  initialState,
-);
+export function criarHortaStore() {
+  return new FluxStore(AppDispatcher, hortaReducer, initialState);
+}

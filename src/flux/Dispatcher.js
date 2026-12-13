@@ -1,6 +1,6 @@
 export class Dispatcher {
   registrations = [];
-  nextId = 1;
+  nextId = 1; //  Começa em 1 e não em 0 porque um token 0 é falsy em JavaScript
   dispatching = false;
 
   register(callback) {

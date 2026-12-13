@@ -10,7 +10,7 @@ import {
   MenuScreen,
   PlantasHortaPlaceholderScreen,
 } from './src/screens';
-import { getHortaSelecionada, HortaStore } from './src/stores';
+import { getStores, getHortaSelecionada, iniciarStores } from './src/stores';
 
 const COR_FUNDO = '#000000';
 
@@ -23,7 +23,8 @@ const ECRAS = Object.freeze({
 });
 
 function AppContent() {
-  const hortaState = useStore(HortaStore);
+  iniciarStores();
+  const hortaState = useStore(getStores().horta);
   const hortaSelecionada = getHortaSelecionada(hortaState);
   const [ecra, setEcra] = useState(ECRAS.MENU);
 
@@ -110,6 +111,7 @@ function AppContent() {
       <HortasScreen
         onCriarHorta={abrirCriarHorta}
         onAbrirHorta={abrirPlantas}
+        onVoltar={abrirMenu}
       />
     );
   }
