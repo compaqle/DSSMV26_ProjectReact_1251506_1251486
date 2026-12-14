@@ -13,9 +13,9 @@ export function useStore(store, selector) {
   const selectorRef = useRef(seletor);
   selectorRef.current = seletor;
 
-  const [selectedState, setSelectedState] = useState(function estadoInicial() {
-    return selectorRef.current(store.getState());
-  });
+  const [selectedState, setSelectedState] = useState(
+    selectorRef.current(store.getState()),
+  );
 
   useEffect(
     function subscreverStore() {
