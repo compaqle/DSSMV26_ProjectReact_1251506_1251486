@@ -148,54 +148,6 @@ export function getHortaSelecionada(state) {
   return horta;
 }
 
-export function criarHorta(params) {
-  let id = null;
-  if (params.id !== null && params.id !== undefined) {
-    id = params.id;
-  }
-
-  let localizacao = null;
-  if (params.localizacao !== null && params.localizacao !== undefined) {
-    const texto = params.localizacao.trim();
-    if (texto !== '') {
-      localizacao = texto;
-    }
-  }
-
-  return {
-    id,
-    nome: params.nome.trim(),
-    localizacao,
-    latitude: params.latitude,
-    longitude: params.longitude,
-  };
-}
-
-export function getNomeHorta(horta) {
-  return horta.nome;
-}
-
-export function setNomeHorta(horta, nome) {
-  return { ...horta, nome: nome.trim() };
-}
-
-export function setLocalizacaoHorta(horta, latitude, longitude, localizacao) {
-  let localizacaoNormalizada = null;
-  if (localizacao !== null && localizacao !== undefined) {
-    const texto = localizacao.trim();
-    if (texto !== '') {
-      localizacaoNormalizada = texto;
-    }
-  }
-
-  return {
-    ...horta,
-    latitude,
-    longitude,
-    localizacao: localizacaoNormalizada,
-  };
-}
-
 export function criarHortaStore() {
   return new FluxStore(AppDispatcher, hortaReducer, initialState);
 }

@@ -11,15 +11,10 @@ export function MenuScreen(props) {
       <Text style={styles.titulo}>PlantKeep</Text>
 
       <View style={styles.botoes}>
-        <BotaoAcao
-          titulo="Ver hortas"
-          onPress={props.onAbrirHortas}
-          desativado={false}
-        />
+        <BotaoAcao titulo="Ver hortas" onPress={props.onAbrirHortas} />
         <BotaoAcao
           titulo="Ver avisos meteorológicos"
           onPress={props.onAbrirAvisos}
-          desativado={false}
         />
       </View>
     </View>

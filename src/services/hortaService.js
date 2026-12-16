@@ -82,9 +82,7 @@ export async function fetchHortas() {
     return [];
   }
 
-  return data.map(function mapear(dto) {
-    return mapHortaFromDto(dto);
-  });
+  return data.map(mapHortaFromDto);
 }
 
 export async function createHorta(params) {

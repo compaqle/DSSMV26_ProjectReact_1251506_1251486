@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { BotaoVoltar } from '../components';
+import { CabecalhoEcra } from '../components';
 
 const COR_FUNDO = '#000000';
 const COR_TEXTO = '#FFFFFF';
@@ -23,18 +23,9 @@ export function PlantasHortaPlaceholderScreen(props) {
     );
   }
 
-  function fecharHorta() {
-    if (props.onVoltar !== null && props.onVoltar !== undefined) {
-      props.onVoltar();
-    }
-  }
-
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <BotaoVoltar onPress={fecharHorta} />
-        <Text style={styles.titulo}>Plantas da Horta</Text>
-      </View>
+      <CabecalhoEcra titulo="Plantas da Horta" onVoltar={props.onVoltar} />
 
       <View style={styles.cartao}>
         <Text style={styles.nome}>{props.horta.nome}</Text>
@@ -50,17 +41,6 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 16,
     backgroundColor: COR_FUNDO,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 20,
-  },
-  titulo: {
-    color: COR_TEXTO,
-    fontSize: 20,
-    fontWeight: '700',
-    marginLeft: 12,
   },
   cartao: {
     backgroundColor: COR_VERDE,

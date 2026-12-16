@@ -1,17 +1,28 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
 
 const COR_VERDE = '#2E7D32';
 const COR_TEXTO = '#FFFFFF';
 
 export function BotaoAcao(props) {
+  const aCarregar = props.carregando === true;
+  let desativado = props.desativado === true;
+  if (aCarregar) {
+    desativado = true;
+  }
+
+  let conteudo = <Text style={styles.texto}>{props.titulo}</Text>;
+  if (aCarregar) {
+    conteudo = <ActivityIndicator size="small" color={COR_TEXTO} />;
+  }
+
   return (
     <Pressable
       onPress={props.onPress}
-      disabled={props.desativado}
+      disabled={desativado}
       accessibilityRole="button"
-      style={styles.botao}>
-      <Text style={styles.texto}>{props.titulo}</Text>
+      style={[styles.botao, props.estilo]}>
+      {conteudo}
     </Pressable>
   );
 }

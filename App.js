@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { BackHandler, StatusBar, StyleSheet } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { selecionarHorta } from './src/actions';
@@ -22,32 +22,36 @@ const ECRAS = Object.freeze({
   AVISOS: 'AVISOS',
 });
 
+iniciarStores();
+
 function AppContent() {
-  iniciarStores();
   const hortaState = useStore(getStores().horta);
   const hortaSelecionada = getHortaSelecionada(hortaState);
   const [ecra, setEcra] = useState(ECRAS.MENU);
+
+  const voltarAtras = useCallback(
+    function voltar() {
+      if (ecra === ECRAS.PLANTAS) {
+        selecionarHorta(null);
+        setEcra(ECRAS.HORTAS);
+        return true;
+      }
+
+      if (ecra === ECRAS.CRIAR_HORTA) {
+        setEcra(ECRAS.HORTAS);
+        return true;
+      }
+
+      setEcra(ECRAS.MENU);
+      return true;
+    },
+    [ecra],
+  );
 
   useEffect(
     function tratarBotaoFisico() {
       if (ecra === ECRAS.MENU) {
         return undefined;
-      }
-
-      function voltarAtras() {
-        if (ecra === ECRAS.PLANTAS) {
-          selecionarHorta(null);
-          setEcra(ECRAS.HORTAS);
-          return true;
-        }
-
-        if (ecra === ECRAS.CRIAR_HORTA) {
-          setEcra(ECRAS.HORTAS);
-          return true;
-        }
-
-        setEcra(ECRAS.MENU);
-        return true;
       }
 
       const subscription = BackHandler.addEventListener(
@@ -59,7 +63,7 @@ function AppContent() {
         subscription.remove();
       };
     },
-    [ecra],
+    [ecra, voltarAtras],
   );
 
   function abrirHortas() {
@@ -78,15 +82,6 @@ function AppContent() {
     setEcra(ECRAS.AVISOS);
   }
 
-  function abrirMenu() {
-    setEcra(ECRAS.MENU);
-  }
-
-  function voltarAHortas() {
-    selecionarHorta(null);
-    setEcra(ECRAS.HORTAS);
-  }
-
   let conteudo = null;
 
   if (ecra === ECRAS.MENU) {
@@ -94,16 +89,16 @@ function AppContent() {
       <MenuScreen onAbrirHortas={abrirHortas} onAbrirAvisos={abrirAvisos} />
     );
   } else if (ecra === ECRAS.AVISOS) {
-    conteudo = <AvisosScreen onVoltar={abrirMenu} />;
+    conteudo = <AvisosScreen onVoltar={voltarAtras} />;
   } else if (ecra === ECRAS.CRIAR_HORTA) {
     conteudo = (
-      <CriarHortaScreen onCancelar={voltarAHortas} onConcluir={voltarAHortas} />
+      <CriarHortaScreen onCancelar={voltarAtras} onConcluir={voltarAtras} />
     );
   } else if (ecra === ECRAS.PLANTAS && hortaSelecionada !== null) {
     conteudo = (
       <PlantasHortaPlaceholderScreen
         horta={hortaSelecionada}
-        onVoltar={voltarAHortas}
+        onVoltar={voltarAtras}
       />
     );
   } else {
@@ -111,7 +106,7 @@ function AppContent() {
       <HortasScreen
         onCriarHorta={abrirCriarHorta}
         onAbrirHorta={abrirPlantas}
-        onVoltar={abrirMenu}
+        onVoltar={voltarAtras}
       />
     );
   }

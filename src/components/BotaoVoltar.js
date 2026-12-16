@@ -1,33 +1,21 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
-
-const COR_VERDE = '#2E7D32';
-const COR_TEXTO = '#FFFFFF';
+import { StyleSheet } from 'react-native';
+import { BotaoAcao } from './BotaoAcao';
 
 export function BotaoVoltar(props) {
   return (
-    <Pressable
+    <BotaoAcao
+      titulo="‹ Voltar"
       onPress={props.onPress}
-      disabled={props.desativado}
-      accessibilityRole="button"
-      style={styles.botao}>
-      <Text style={styles.texto}>‹ Voltar</Text>
-    </Pressable>
+      desativado={props.desativado}
+      estilo={styles.botao}
+    />
   );
 }
 
 const styles = StyleSheet.create({
   botao: {
-    backgroundColor: COR_VERDE,
     paddingVertical: 10,
     paddingHorizontal: 14,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  texto: {
-    color: COR_TEXTO,
-    fontSize: 15,
-    fontWeight: '600',
   },
 });

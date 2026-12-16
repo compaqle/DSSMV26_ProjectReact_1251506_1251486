@@ -1,20 +1,19 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { BotaoAcao } from './BotaoAcao';
 
 const COR_ERRO = '#B3261E';
 const COR_TEXTO = '#FFFFFF';
-const COR_VERDE = '#2E7D32';
 
 export function ErroBox(props) {
   let botaoRepetir = null;
   if (props.onRepetir !== null && props.onRepetir !== undefined) {
     botaoRepetir = (
-      <Pressable
+      <BotaoAcao
+        titulo="Tentar novamente"
         onPress={props.onRepetir}
-        accessibilityRole="button"
-        style={styles.botao}>
-        <Text style={styles.textoBotao}>Tentar novamente</Text>
-      </Pressable>
+        estilo={styles.botao}
+      />
     );
   }
 
@@ -38,16 +37,9 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   botao: {
-    backgroundColor: COR_VERDE,
     marginTop: 10,
     paddingVertical: 10,
     paddingHorizontal: 14,
-    borderRadius: 10,
     alignSelf: 'flex-start',
-  },
-  textoBotao: {
-    color: COR_TEXTO,
-    fontSize: 14,
-    fontWeight: '600',
   },
 });

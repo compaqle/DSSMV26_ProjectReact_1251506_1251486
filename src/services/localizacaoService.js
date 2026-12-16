@@ -4,6 +4,13 @@ import Geolocation from '@react-native-community/geolocation';
 const TEMPO_MAXIMO_GPS_MS = 12000;
 const TEMPO_MAXIMO_REDE_MS = 20000;
 const IDADE_MAXIMA_CACHE_MS = 600000;
+const ERRO_PERMISSAO = 'Permissão de localização recusada.';
+const ERRO_GENERICO =
+  'Não foi possível obter a localização. Verifica se o GPS está ligado.';
+
+function ePermissaoRecusada(erro) {
+  return erro !== null && erro !== undefined && erro.code === 1;
+}
 
 export async function pedirPermissaoLocalizacao() {
   const resultado = await PermissionsAndroid.request(
@@ -36,22 +43,19 @@ function obterPosicao(opcoes) {
 }
 
 function mensagemDeFalha(erroRede) {
-  if (erroRede === null || erroRede === undefined) {
-    return 'Não foi possível obter a localização. Verifica se o GPS está ligado.';
+  if (ePermissaoRecusada(erroRede)) {
+    return ERRO_PERMISSAO;
   }
-  if (erroRede.code === 1) {
-    return 'Permissão de localização recusada.';
-  }
-  if (erroRede.code === 3) {
+  if (erroRede !== null && erroRede !== undefined && erroRede.code === 3) {
     return 'A localização demorou demasiado tempo. Tenta novamente ou escreve as coordenadas.';
   }
-  return 'Não foi possível obter a localização. Verifica se o GPS está ligado.';
+  return ERRO_GENERICO;
 }
 
 export async function obterCoordenadas() {
   const temPermissao = await pedirPermissaoLocalizacao();
   if (!temPermissao) {
-    throw new Error('Permissão de localização recusada.');
+    throw new Error(ERRO_PERMISSAO);
   }
 
   try {
@@ -61,10 +65,8 @@ export async function obterCoordenadas() {
       maximumAge: 0,
     });
   } catch (erroGps) {
-    const permissaoRecusada =
-      erroGps !== null && erroGps !== undefined && erroGps.code === 1;
-    if (permissaoRecusada) {
-      throw new Error('Permissão de localização recusada.');
+    if (ePermissaoRecusada(erroGps)) {
+      throw new Error(ERRO_PERMISSAO);
     }
   }
 

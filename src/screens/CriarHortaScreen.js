@@ -1,36 +1,30 @@
 import React, { useState } from 'react';
 import {
-  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
 import { adicionarHorta, detetarLocalizacao } from '../actions';
-import { BotaoAcao, BotaoVoltar, CampoTexto, ErroBox } from '../components';
+import { BotaoAcao, CabecalhoEcra, CampoTexto, ErroBox } from '../components';
 import { useStore } from '../flux';
 import { getStores } from '../stores';
 
 const COR_FUNDO = '#000000';
-const COR_TEXTO = '#FFFFFF';
-const COR_VERDE = '#2E7D32';
 
-function parseCoordenada(valor) {
+function lerCoordenadaNoIntervalo(valor, minimo, maximo) {
   const limpo = valor.trim().replace(',', '.');
-
   if (limpo === '') {
-    return { vazio: true, valido: true, numero: null };
+    return null;
   }
 
   const numero = Number(limpo);
-  if (!Number.isFinite(numero)) {
-    return { vazio: false, valido: false, numero: null };
+  if (!Number.isFinite(numero) || numero < minimo || numero > maximo) {
+    return null;
   }
 
-  return { vazio: false, valido: true, numero };
+  return numero;
 }
 
 function formatarCoordenada(numero) {
@@ -55,25 +49,14 @@ export function CriarHortaScreen(props) {
       return;
     }
 
-    const latParsed = parseCoordenada(latitude);
-    const lonParsed = parseCoordenada(longitude);
-
-    if (
-      latParsed.vazio ||
-      !latParsed.valido ||
-      latParsed.numero < -90 ||
-      latParsed.numero > 90
-    ) {
+    const latNumero = lerCoordenadaNoIntervalo(latitude, -90, 90);
+    if (latNumero === null) {
       setErroValidacao('Indica uma latitude válida (entre -90 e 90).');
       return;
     }
 
-    if (
-      lonParsed.vazio ||
-      !lonParsed.valido ||
-      lonParsed.numero < -180 ||
-      lonParsed.numero > 180
-    ) {
+    const lonNumero = lerCoordenadaNoIntervalo(longitude, -180, 180);
+    if (lonNumero === null) {
       setErroValidacao('Indica uma longitude válida (entre -180 e 180).');
       return;
     }
@@ -83,17 +66,13 @@ export function CriarHortaScreen(props) {
     const sucesso = await adicionarHorta({
       nome: nomeLimpo,
       localizacao: localizacao.trim(),
-      latitude: latParsed.numero,
-      longitude: lonParsed.numero,
+      latitude: latNumero,
+      longitude: lonNumero,
     });
 
     if (sucesso) {
       props.onConcluir();
     }
-  }
-
-  function alterarNome(texto) {
-    setNome(texto);
   }
 
   async function detetar() {
@@ -107,18 +86,6 @@ export function CriarHortaScreen(props) {
 
     setLatitude(formatarCoordenada(coordenadas.latitude));
     setLongitude(formatarCoordenada(coordenadas.longitude));
-  }
-
-  function alterarLocalizacao(texto) {
-    setLocalizacao(texto);
-  }
-
-  function alterarLatitude(texto) {
-    setLatitude(texto);
-  }
-
-  function alterarLongitude(texto) {
-    setLongitude(texto);
   }
 
   let mensagemErro = null;
@@ -135,43 +102,30 @@ export function CriarHortaScreen(props) {
     blocoErro = <ErroBox mensagem={mensagemErro} />;
   }
 
-  let conteudoBotao = <Text style={styles.textoBotaoGuardar}>Guardar horta</Text>;
-  if (aCriar) {
-    conteudoBotao = <ActivityIndicator size="small" color={COR_TEXTO} />;
-  }
-
-  let conteudoBotaoLocalizacao = (
-    <BotaoAcao
-      titulo="Detetar localização"
-      onPress={detetar}
-      desativado={aCriar}
-    />
-  );
-  if (aDetetarLocalizacao) {
-    conteudoBotaoLocalizacao = <ActivityIndicator size="small" color={COR_TEXTO} />;
-  }
-
   let comportamentoTeclado;
   if (Platform.OS === 'ios') {
     comportamentoTeclado = 'padding';
   }
 
   return (
-    <KeyboardAvoidingView style={styles.container} behavior={comportamentoTeclado}>
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={comportamentoTeclado}>
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled">
-        <View style={styles.header}>
-          <BotaoVoltar onPress={props.onCancelar} desativado={aCriar} />
-          <Text style={styles.titulo}>Nova Horta</Text>
-        </View>
+        <CabecalhoEcra
+          titulo="Nova Horta"
+          onVoltar={props.onCancelar}
+          voltarDesativado={aCriar}
+        />
 
         {blocoErro}
 
         <CampoTexto
           label="Nome da horta *"
           valor={nome}
-          onChangeText={alterarNome}
+          onChangeText={setNome}
           placeholder="Ex.: Horta da Varanda"
           editable={!aCriar}
         />
@@ -179,13 +133,18 @@ export function CriarHortaScreen(props) {
         <CampoTexto
           label="Localização (opcional)"
           valor={localizacao}
-          onChangeText={alterarLocalizacao}
+          onChangeText={setLocalizacao}
           placeholder="Ex.: Porto"
           editable={!aCriar}
         />
 
         <View style={styles.botaoLocalizacao}>
-          {conteudoBotaoLocalizacao}
+          <BotaoAcao
+            titulo="Detetar localização"
+            onPress={detetar}
+            desativado={aCriar}
+            carregando={aDetetarLocalizacao}
+          />
         </View>
 
         <View style={styles.coordenadasRow}>
@@ -193,7 +152,7 @@ export function CriarHortaScreen(props) {
             <CampoTexto
               label="Latitude *"
               valor={latitude}
-              onChangeText={alterarLatitude}
+              onChangeText={setLatitude}
               placeholder="Ex.: 41.1579"
               keyboardType="numeric"
               editable={!aCriar}
@@ -204,7 +163,7 @@ export function CriarHortaScreen(props) {
             <CampoTexto
               label="Longitude *"
               valor={longitude}
-              onChangeText={alterarLongitude}
+              onChangeText={setLongitude}
               placeholder="Ex.: -8.6291"
               keyboardType="numeric"
               editable={!aCriar}
@@ -212,13 +171,13 @@ export function CriarHortaScreen(props) {
           </View>
         </View>
 
-        <Pressable
+        <BotaoAcao
+          titulo="Guardar horta"
           onPress={guardarHorta}
-          disabled={aCriar || aDetetarLocalizacao}
-          accessibilityRole="button"
-          style={styles.botaoGuardar}>
-          {conteudoBotao}
-        </Pressable>
+          desativado={aDetetarLocalizacao}
+          carregando={aCriar}
+          estilo={styles.botaoGuardar}
+        />
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -233,17 +192,6 @@ const styles = StyleSheet.create({
     padding: 16,
     paddingBottom: 32,
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 20,
-  },
-  titulo: {
-    color: COR_TEXTO,
-    fontSize: 20,
-    fontWeight: '700',
-    marginLeft: 12,
-  },
   coordenadasRow: {
     flexDirection: 'row',
     gap: 12,
@@ -255,16 +203,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   botaoGuardar: {
-    backgroundColor: COR_VERDE,
     paddingVertical: 14,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
     marginTop: 8,
-  },
-  textoBotaoGuardar: {
-    color: COR_TEXTO,
-    fontSize: 16,
-    fontWeight: '600',
   },
 });

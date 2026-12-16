@@ -8,7 +8,7 @@ import {
   View,
 } from 'react-native';
 import { carregarHortas, selecionarHorta } from '../actions';
-import { BotaoAcao, BotaoVoltar, ErroBox, HortaCard } from '../components';
+import { BotaoAcao, CabecalhoEcra, ErroBox, HortaCard } from '../components';
 import { useStore } from '../flux';
 import { getStores } from '../stores';
 
@@ -96,25 +96,25 @@ export function HortasScreen(props) {
     aAtualizar = true;
   }
 
+  const acoesCabecalho = (
+    <>
+      <BotaoAcao titulo="+" onPress={props.onCriarHorta} />
+      <BotaoAcao
+        titulo={textoAtualizar}
+        onPress={carregarHortas}
+        desativado={carregando}
+      />
+    </>
+  );
+
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <View style={styles.headerTitulo}>
-          <BotaoVoltar onPress={props.onVoltar} desativado={false} />
-          <Text style={[styles.titulo, styles.tituloComVoltar]}>
-            As minhas hortas
-          </Text>
-        </View>
-
-        <View style={styles.headerActions}>
-          <BotaoAcao titulo="+ Nova" onPress={props.onCriarHorta} desativado={false} />
-          <BotaoAcao
-            titulo={textoAtualizar}
-            onPress={carregarHortas}
-            desativado={carregando}
-          />
-        </View>
-      </View>
+      <CabecalhoEcra
+        titulo="Hortas"
+        onVoltar={props.onVoltar}
+        acoes={acoesCabecalho}
+        estilo={styles.header}
+      />
 
       {blocoErro}
 
@@ -143,28 +143,10 @@ const styles = StyleSheet.create({
     backgroundColor: COR_FUNDO,
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingTop: 16,
     paddingBottom: 12,
-  },
-  headerTitulo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  tituloComVoltar: {
-    marginLeft: 12,
-  },
-  headerActions: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  titulo: {
-    color: COR_TEXTO,
-    fontSize: 22,
-    fontWeight: '700',
+    marginBottom: 0,
   },
   listaContent: {
     paddingHorizontal: 16,
