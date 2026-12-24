@@ -6,6 +6,7 @@ import { useStore } from './src/flux';
 import {
   AvisosScreen,
   CriarHortaScreen,
+  CriarPlantaScreen,
   HortasScreen,
   MenuScreen,
   PlantasHortaPlaceholderScreen,
@@ -19,6 +20,7 @@ const ECRAS = Object.freeze({
   HORTAS: 'HORTAS',
   CRIAR_HORTA: 'CRIAR_HORTA',
   PLANTAS: 'PLANTAS',
+  CRIAR_PLANTA: 'CRIAR_PLANTA',
   AVISOS: 'AVISOS',
 });
 
@@ -39,6 +41,11 @@ function AppContent() {
 
       if (ecra === ECRAS.CRIAR_HORTA) {
         setEcra(ECRAS.HORTAS);
+        return true;
+      }
+
+      if (ecra === ECRAS.CRIAR_PLANTA) {
+        setEcra(ECRAS.PLANTAS);
         return true;
       }
 
@@ -78,6 +85,14 @@ function AppContent() {
     setEcra(ECRAS.PLANTAS);
   }
 
+  function abrirCriarPlanta() {
+    setEcra(ECRAS.CRIAR_PLANTA);
+  }
+
+  function voltarAPlantas() {
+    setEcra(ECRAS.PLANTAS);
+  }
+
   function abrirAvisos() {
     setEcra(ECRAS.AVISOS);
   }
@@ -98,7 +113,16 @@ function AppContent() {
     conteudo = (
       <PlantasHortaPlaceholderScreen
         horta={hortaSelecionada}
+        onCriarPlanta={abrirCriarPlanta}
         onVoltar={voltarAtras}
+      />
+    );
+  } else if (ecra === ECRAS.CRIAR_PLANTA && hortaSelecionada !== null) {
+    conteudo = (
+      <CriarPlantaScreen
+        horta={hortaSelecionada}
+        onCancelar={voltarAPlantas}
+        onConcluir={voltarAPlantas}
       />
     );
   } else {

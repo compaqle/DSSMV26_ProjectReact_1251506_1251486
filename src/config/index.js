@@ -22,3 +22,20 @@ export function getRestDbConfig() {
     apikey,
   };
 }
+
+export function getOpenPlantbookConfig() {
+  const clientId = lerTexto(SECRETS.OPENPLANTBOOK_CLIENT_ID);
+  const clientSecret = lerTexto(SECRETS.OPENPLANTBOOK_CLIENT_SECRET);
+
+  if (clientId === '' || clientSecret === '') {
+    throw new Error(
+      'Credenciais OpenPlantbook em falta. Cria src/config/secrets.local.js com OPENPLANTBOOK_CLIENT_ID e OPENPLANTBOOK_CLIENT_SECRET (ver secrets.local.example.js).',
+    );
+  }
+
+  return {
+    baseUrl: 'https://open.plantbook.io/api/v1',
+    clientId,
+    clientSecret,
+  };
+}

@@ -1,12 +1,92 @@
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { CabecalhoEcra } from '../components';
+import React, { useEffect } from 'react';
+import {
+  ActivityIndicator,
+  FlatList,
+  RefreshControl,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { carregarPlantas } from '../actions';
+import { BotaoAcao, CabecalhoEcra, ErroBox, PlantaCard } from '../components';
+import { useStore } from '../flux';
+import { getPlantasDaHorta, getStores } from '../stores';
+
+function chavePlanta(planta) {
+  return String(planta.id);
+}
 
 const COR_FUNDO = '#000000';
 const COR_TEXTO = '#FFFFFF';
 const COR_VERDE = '#2E7D32';
 
 export function PlantasHortaPlaceholderScreen(props) {
+  const plantaState = useStore(getStores().planta);
+  const plantas = getPlantasDaHorta(plantaState, props.horta.id);
+  const { carregando, erro } = plantaState;
+
+  useEffect(
+    function carregarAoAbrir() {
+      const estadoPlanta = getStores().planta.getState();
+      const plantasDaHorta = getPlantasDaHorta(estadoPlanta, props.horta.id);
+      if (plantasDaHorta.length > 0) {
+        return;
+      }
+      if (estadoPlanta.carregando) {
+        return;
+      }
+      if (estadoPlanta.erro !== null) {
+        return;
+      }
+
+      carregarPlantas(props.horta.id);
+    },
+    [],
+  );
+
+  function fecharHorta() {
+    if (props.onVoltar !== null && props.onVoltar !== undefined) {
+      props.onVoltar();
+    }
+  }
+
+  function abrirCriarPlanta() {
+    if (props.onCriarPlanta !== null && props.onCriarPlanta !== undefined) {
+      props.onCriarPlanta();
+    }
+  }
+
+  function recarregarPlantas() {
+    carregarPlantas(props.horta.id);
+  }
+
+  function renderPlanta(info) {
+    return <PlantaCard planta={info.item} />;
+  }
+
+  function renderVazio() {
+    if (carregando) {
+      return (
+        <View style={styles.estadoCentro}>
+          <ActivityIndicator size="large" color={COR_TEXTO} />
+          <Text style={styles.textoEstado}>A carregar as plantas...</Text>
+        </View>
+      );
+    }
+
+    if (erro !== null) {
+      return null;
+    }
+
+    return (
+      <View style={styles.estadoCentro}>
+        <Text style={styles.textoEstado}>
+          Ainda não existem plantas nesta horta.
+        </Text>
+      </View>
+    );
+  }
+
   let blocoLocalizacao = null;
   if (typeof props.horta.localizacao === 'string' && props.horta.localizacao !== '') {
     blocoLocalizacao = (
@@ -23,15 +103,56 @@ export function PlantasHortaPlaceholderScreen(props) {
     );
   }
 
+  let blocoErro = null;
+  if (erro !== null) {
+    blocoErro = <ErroBox mensagem={erro} onRepetir={recarregarPlantas} />;
+  }
+
+  let estiloConteudoLista = styles.listaContent;
+  if (plantas.length === 0) {
+    estiloConteudoLista = styles.listaVaziaContent;
+  }
+
+  let aAtualizar = false;
+  if (carregando && plantas.length > 0) {
+    aAtualizar = true;
+  }
+
+  const acoesCabecalho = (
+    <BotaoAcao titulo="+ Nova planta" onPress={abrirCriarPlanta} />
+  );
+
   return (
     <View style={styles.container}>
-      <CabecalhoEcra titulo="Plantas da Horta" onVoltar={props.onVoltar} />
+      <CabecalhoEcra
+        titulo="Plantas da Horta"
+        onVoltar={fecharHorta}
+        acoes={acoesCabecalho}
+      />
+
+      {blocoErro}
 
       <View style={styles.cartao}>
         <Text style={styles.nome}>{props.horta.nome}</Text>
         {blocoLocalizacao}
         {blocoCoordenadas}
       </View>
+
+      <FlatList
+        data={plantas}
+        keyExtractor={chavePlanta}
+        renderItem={renderPlanta}
+        contentContainerStyle={estiloConteudoLista}
+        ListEmptyComponent={renderVazio}
+        refreshControl={
+          <RefreshControl
+            refreshing={aAtualizar}
+            onRefresh={recarregarPlantas}
+            tintColor={COR_TEXTO}
+            colors={[COR_TEXTO]}
+          />
+        }
+      />
     </View>
   );
 }
@@ -46,6 +167,7 @@ const styles = StyleSheet.create({
     backgroundColor: COR_VERDE,
     padding: 16,
     borderRadius: 12,
+    marginBottom: 16,
   },
   nome: {
     color: COR_TEXTO,
@@ -57,5 +179,22 @@ const styles = StyleSheet.create({
     color: COR_TEXTO,
     fontSize: 14,
     marginTop: 4,
+  },
+  listaContent: {
+    paddingBottom: 24,
+  },
+  listaVaziaContent: {
+    flexGrow: 1,
+    justifyContent: 'center',
+  },
+  estadoCentro: {
+    alignItems: 'center',
+    padding: 16,
+  },
+  textoEstado: {
+    color: COR_TEXTO,
+    fontSize: 15,
+    marginTop: 12,
+    textAlign: 'center',
   },
 });

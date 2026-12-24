@@ -1,12 +1,76 @@
-import { AppDispatcher, FluxStore } from '../flux';
+import { ActionTypes, AppDispatcher, FluxStore } from '../flux';
 
 const initialState = {
   especies: [],
+  carregando: false,
+  erro: null,
+  especieEscolhida: null,
   cuidadosPorPid: {},
 };
 
-function especieReducer(state = initialState) {
-  return state;
+function mensagemDeErro(erroRecebido, mensagemPorOmissao) {
+  if (typeof erroRecebido === 'string' && erroRecebido !== '') {
+    return erroRecebido;
+  }
+  return mensagemPorOmissao;
+}
+
+function especieReducer(state = initialState, action) {
+  if (!action) {
+    return state;
+  }
+
+  switch (action.type) {
+    case ActionTypes.ESPECIE_PESQUISAR:
+      return {
+        ...state,
+        especies: [],
+        carregando: true,
+        erro: null,
+      };
+    case ActionTypes.ESPECIE_PESQUISADA: {
+      let especies = [];
+      if (Array.isArray(action.especies)) {
+        especies = action.especies;
+      }
+
+      return {
+        ...state,
+        especies,
+        carregando: false,
+        erro: null,
+      };
+    }
+    case ActionTypes.ESPECIE_PESQUISAR_ERRO:
+      return {
+        ...state,
+        carregando: false,
+        erro: mensagemDeErro(action.erro, 'Erro ao pesquisar as espécies.'),
+      };
+    case ActionTypes.ESPECIE_SELECIONAR: {
+      let escolhida = null;
+      if (action.especie !== null && action.especie !== undefined) {
+        escolhida = criarEspecie(action.especie);
+      }
+
+      return {
+        ...state,
+        especies: [],
+        carregando: false,
+        especieEscolhida: escolhida,
+      };
+    }
+    default:
+      return state;
+  }
+}
+
+export function getEspecies(state) {
+  return state.especies;
+}
+
+export function getEspecieEscolhida(state) {
+  return state.especieEscolhida;
 }
 
 function numeroOuNulo(valor) {

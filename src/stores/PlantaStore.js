@@ -1,11 +1,99 @@
-import { AppDispatcher, FluxStore } from '../flux';
+import { ActionTypes, AppDispatcher, FluxStore } from '../flux';
 
 const initialState = {
   plantas: [],
+  carregando: false,
+  erro: null,
+  aCriar: false,
+  erroCriar: null,
 };
 
-function plantaReducer(state = initialState) {
-  return state;
+function mensagemDeErro(erroRecebido, mensagemPorOmissao) {
+  if (typeof erroRecebido === 'string' && erroRecebido !== '') {
+    return erroRecebido;
+  }
+  return mensagemPorOmissao;
+}
+
+function existePlanta(plantas, plantaId) {
+  return plantas.some(function mesmaPlanta(planta) {
+    return planta.id === plantaId;
+  });
+}
+
+function plantaReducer(state = initialState, action) {
+  if (!action) {
+    return state;
+  }
+
+  switch (action.type) {
+    case ActionTypes.PLANTA_CARREGAR:
+      return {
+        ...state,
+        carregando: true,
+        erro: null,
+      };
+    case ActionTypes.PLANTA_CARREGADA: {
+      let plantas = [];
+      if (Array.isArray(action.plantas)) {
+        plantas = action.plantas;
+      }
+
+      return {
+        ...state,
+        plantas,
+        carregando: false,
+        erro: null,
+      };
+    }
+    case ActionTypes.PLANTA_ERRO:
+      return {
+        ...state,
+        carregando: false,
+        erro: mensagemDeErro(action.erro, 'Erro ao carregar as plantas.'),
+      };
+    case ActionTypes.PLANTA_CRIAR:
+      return {
+        ...state,
+        aCriar: true,
+        erroCriar: null,
+      };
+    case ActionTypes.PLANTA_CRIADA: {
+      const novaPlanta = action.planta;
+      let plantas = state.plantas;
+
+      if (novaPlanta !== null && novaPlanta !== undefined) {
+        if (!existePlanta(state.plantas, novaPlanta.id)) {
+          plantas = [...state.plantas, novaPlanta];
+        }
+      }
+
+      return {
+        ...state,
+        plantas,
+        aCriar: false,
+        erroCriar: null,
+      };
+    }
+    case ActionTypes.PLANTA_CRIAR_ERRO:
+      return {
+        ...state,
+        aCriar: false,
+        erroCriar: mensagemDeErro(action.erro, 'Erro ao criar a planta.'),
+      };
+    default:
+      return state;
+  }
+}
+
+export function getPlantasDaHorta(state, hortaId) {
+  if (hortaId === null || hortaId === undefined) {
+    return [];
+  }
+
+  return state.plantas.filter(function mesmaHorta(planta) {
+    return planta.hortaId === hortaId;
+  });
 }
 
 function textoOpcional(valor) {

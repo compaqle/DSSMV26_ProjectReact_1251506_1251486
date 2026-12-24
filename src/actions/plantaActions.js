@@ -1,0 +1,55 @@
+import { ActionTypes, AppDispatcher } from '../flux';
+import { createPlanta, fetchPlantas } from '../services';
+
+function mensagemDeErro(erroRecebido, mensagemPorOmissao) {
+  if (erroRecebido !== null && erroRecebido !== undefined) {
+    if (
+      typeof erroRecebido.message === 'string' &&
+      erroRecebido.message !== ''
+    ) {
+      return erroRecebido.message;
+    }
+  }
+
+  return mensagemPorOmissao;
+}
+
+export async function carregarPlantas(hortaId) {
+  AppDispatcher.dispatch({
+    type: ActionTypes.PLANTA_CARREGAR,
+  });
+
+  try {
+    const plantas = await fetchPlantas(hortaId);
+    AppDispatcher.dispatch({
+      type: ActionTypes.PLANTA_CARREGADA,
+      plantas,
+    });
+  } catch (error) {
+    AppDispatcher.dispatch({
+      type: ActionTypes.PLANTA_ERRO,
+      erro: mensagemDeErro(error, 'Erro ao carregar as plantas.'),
+    });
+  }
+}
+
+export async function adicionarPlanta(dadosPlanta) {
+  AppDispatcher.dispatch({
+    type: ActionTypes.PLANTA_CRIAR,
+  });
+
+  try {
+    const planta = await createPlanta(dadosPlanta);
+    AppDispatcher.dispatch({
+      type: ActionTypes.PLANTA_CRIADA,
+      planta,
+    });
+    return true;
+  } catch (error) {
+    AppDispatcher.dispatch({
+      type: ActionTypes.PLANTA_CRIAR_ERRO,
+      erro: mensagemDeErro(error, 'Erro ao criar a planta.'),
+    });
+    return false;
+  }
+}
