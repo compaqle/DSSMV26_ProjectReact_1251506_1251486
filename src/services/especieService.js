@@ -161,3 +161,62 @@ export async function fetchEspecies(termo) {
 
   return mapearResposta(resposta);
 }
+
+function numeroOuNulo(valor) {
+  if (typeof valor === 'number' && Number.isFinite(valor)) {
+    return valor;
+  }
+  return null;
+}
+
+function textoOuVazio(valor) {
+  if (typeof valor !== 'string') {
+    return '';
+  }
+  return valor.trim();
+}
+
+export function mapCuidadosFromDto(dto) {
+  if (dto === null || dto === undefined || typeof dto !== 'object') {
+    return null;
+  }
+
+  return {
+    minTemp: numeroOuNulo(dto.min_temp),
+    maxTemp: numeroOuNulo(dto.max_temp),
+    minEnvHumid: numeroOuNulo(dto.min_env_humid),
+    maxEnvHumid: numeroOuNulo(dto.max_env_humid),
+    minLightLux: numeroOuNulo(dto.min_light_lux),
+    maxLightLux: numeroOuNulo(dto.max_light_lux),
+    minSoilMoist: numeroOuNulo(dto.min_soil_moist),
+    maxSoilMoist: numeroOuNulo(dto.max_soil_moist),
+    minSoilEc: numeroOuNulo(dto.min_soil_ec),
+    maxSoilEc: numeroOuNulo(dto.max_soil_ec),
+    categoria: textoOuVazio(dto.category),
+    origem: textoOuVazio(dto.origin),
+    imagemUrl: textoOuVazio(dto.image_url),
+  };
+}
+
+export async function fetchDetalheEspecie(pid) {
+  let pidLimpo = '';
+  if (typeof pid === 'string') {
+    pidLimpo = pid.trim();
+  }
+
+  if (pidLimpo === '') {
+    return null;
+  }
+
+  const token = await obterToken();
+  const pidCodificado = encodeURIComponent(pidLimpo);
+
+  const resposta = await pedidoHttp(
+    'GET',
+    `/plant/detail/${pidCodificado}/`,
+    undefined,
+    { Authorization: `Bearer ${token}` },
+  );
+
+  return mapCuidadosFromDto(resposta);
+}

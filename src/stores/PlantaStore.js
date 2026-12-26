@@ -2,10 +2,13 @@ import { ActionTypes, AppDispatcher, FluxStore } from '../flux';
 
 const initialState = {
   plantas: [],
+  plantaSelecionadaId: null,
   carregando: false,
   erro: null,
   aCriar: false,
   erroCriar: null,
+  aRemover: false,
+  erroRemover: null,
 };
 
 function mensagemDeErro(erroRecebido, mensagemPorOmissao) {
@@ -39,9 +42,17 @@ function plantaReducer(state = initialState, action) {
         plantas = action.plantas;
       }
 
+      let plantaSelecionadaId = null;
+      if (state.plantaSelecionadaId !== null) {
+        if (existePlanta(plantas, state.plantaSelecionadaId)) {
+          plantaSelecionadaId = state.plantaSelecionadaId;
+        }
+      }
+
       return {
         ...state,
         plantas,
+        plantaSelecionadaId,
         carregando: false,
         erro: null,
       };
@@ -81,6 +92,53 @@ function plantaReducer(state = initialState, action) {
         aCriar: false,
         erroCriar: mensagemDeErro(action.erro, 'Erro ao criar a planta.'),
       };
+    case ActionTypes.PLANTA_SELECIONAR: {
+      let plantaId = action.plantaId;
+      if (plantaId === undefined) {
+        plantaId = null;
+      }
+
+      return {
+        ...state,
+        plantaSelecionadaId: plantaId,
+        erroRemover: null,
+      };
+    }
+    case ActionTypes.PLANTA_REMOVER:
+      return {
+        ...state,
+        aRemover: true,
+        erroRemover: null,
+      };
+    case ActionTypes.PLANTA_REMOVIDA: {
+      const plantasRestantes = state.plantas.filter(function outraPlanta(
+        planta,
+      ) {
+        return planta.id !== action.plantaId;
+      });
+
+      let plantaSelecionadaId = state.plantaSelecionadaId;
+      if (plantaSelecionadaId === action.plantaId) {
+        plantaSelecionadaId = null;
+      }
+
+      return {
+        ...state,
+        plantas: plantasRestantes,
+        plantaSelecionadaId,
+        aRemover: false,
+        erroRemover: null,
+      };
+    }
+    case ActionTypes.PLANTA_REMOVER_ERRO:
+      return {
+        ...state,
+        aRemover: false,
+        erroRemover: mensagemDeErro(
+          action.erro,
+          'Não foi possível apagar a planta.',
+        ),
+      };
     default:
       return state;
   }
@@ -94,6 +152,25 @@ export function getPlantasDaHorta(state, hortaId) {
   return state.plantas.filter(function mesmaHorta(planta) {
     return planta.hortaId === hortaId;
   });
+}
+
+export function getPlantaSelecionada(state) {
+  if (
+    state.plantaSelecionadaId === null ||
+    state.plantaSelecionadaId === undefined
+  ) {
+    return null;
+  }
+
+  const planta = state.plantas.find(function mesmaPlanta(item) {
+    return item.id === state.plantaSelecionadaId;
+  });
+
+  if (planta === undefined) {
+    return null;
+  }
+
+  return planta;
 }
 
 function textoOpcional(valor) {

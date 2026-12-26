@@ -1,5 +1,5 @@
 import { ActionTypes, AppDispatcher } from '../flux';
-import { createPlanta, fetchPlantas } from '../services';
+import { createPlanta, deletePlanta, fetchPlantas } from '../services';
 
 function mensagemDeErro(erroRecebido, mensagemPorOmissao) {
   if (erroRecebido !== null && erroRecebido !== undefined) {
@@ -49,6 +49,34 @@ export async function adicionarPlanta(dadosPlanta) {
     AppDispatcher.dispatch({
       type: ActionTypes.PLANTA_CRIAR_ERRO,
       erro: mensagemDeErro(error, 'Erro ao criar a planta.'),
+    });
+    return false;
+  }
+}
+
+export function selecionarPlanta(plantaId) {
+  AppDispatcher.dispatch({
+    type: ActionTypes.PLANTA_SELECIONAR,
+    plantaId,
+  });
+}
+
+export async function removerPlanta(plantaId) {
+  AppDispatcher.dispatch({
+    type: ActionTypes.PLANTA_REMOVER,
+  });
+
+  try {
+    await deletePlanta(plantaId);
+    AppDispatcher.dispatch({
+      type: ActionTypes.PLANTA_REMOVIDA,
+      plantaId,
+    });
+    return true;
+  } catch (error) {
+    AppDispatcher.dispatch({
+      type: ActionTypes.PLANTA_REMOVER_ERRO,
+      erro: mensagemDeErro(error, 'Não foi possível apagar a planta.'),
     });
     return false;
   }

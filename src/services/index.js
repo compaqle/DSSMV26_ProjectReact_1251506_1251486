@@ -12,11 +12,16 @@ export {
 } from './hortaService';
 export {
   createPlanta,
+  deletePlanta,
   fetchPlantas,
   mapPlantaFromDto,
   mapPlantaToDto,
 } from './plantaService';
-export { fetchEspecies } from './especieService';
+export {
+  fetchDetalheEspecie,
+  fetchEspecies,
+  mapCuidadosFromDto,
+} from './especieService';
 export {
   obterCoordenadas,
   pedirPermissaoLocalizacao,

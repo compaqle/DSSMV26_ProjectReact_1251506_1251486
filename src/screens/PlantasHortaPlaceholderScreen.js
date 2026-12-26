@@ -7,7 +7,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { carregarPlantas } from '../actions';
+import { carregarPlantas, selecionarPlanta } from '../actions';
 import { BotaoAcao, CabecalhoEcra, ErroBox, PlantaCard } from '../components';
 import { useStore } from '../flux';
 import { getPlantasDaHorta, getStores } from '../stores';
@@ -60,8 +60,20 @@ export function PlantasHortaPlaceholderScreen(props) {
     carregarPlantas(props.horta.id);
   }
 
+  function abrirPlanta(planta) {
+    if (planta.id === null || planta.id === undefined) {
+      return;
+    }
+
+    selecionarPlanta(planta.id);
+
+    if (typeof props.onAbrirPlanta === 'function') {
+      props.onAbrirPlanta();
+    }
+  }
+
   function renderPlanta(info) {
-    return <PlantaCard planta={info.item} />;
+    return <PlantaCard planta={info.item} onPress={abrirPlanta} />;
   }
 
   function renderVazio() {

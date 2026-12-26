@@ -1,4 +1,4 @@
-import { restDbGet, restDbPost } from './restDbClient';
+import { restDbDelete, restDbGet, restDbPost } from './restDbClient';
 
 function toNumberOuZero(value) {
   if (value === null || value === undefined) {
@@ -63,12 +63,17 @@ export function mapPlantaFromDto(dto) {
 }
 
 export function mapPlantaToDto(planta) {
+  let diario = [];
+  if (Array.isArray(planta.diario)) {
+    diario = [...planta.diario];
+  }
+
   const dto = {
     nome: planta.nome,
     especie: planta.especie,
     hortaId: planta.hortaId,
     ultimaRega: toNumberOuZero(planta.ultimaRega),
-    diario: Array.isArray(planta.diario) ? [...planta.diario] : [],
+    diario,
   };
 
   const pid = toTextOrNull(planta.pid);
@@ -105,4 +110,18 @@ export async function createPlanta(params) {
   }
 
   return mapPlantaFromDto(dto);
+}
+
+export async function deletePlanta(plantaId) {
+  if (plantaId === null || plantaId === undefined) {
+    throw new Error('Identificador da planta em falta.');
+  }
+
+  const idLimpo = String(plantaId).trim();
+  if (idLimpo === '') {
+    throw new Error('Identificador da planta em falta.');
+  }
+
+  const idCodificado = encodeURIComponent(idLimpo);
+  await restDbDelete(`/planta/${idCodificado}`);
 }

@@ -1,17 +1,23 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { BackHandler, StatusBar, StyleSheet } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { selecionarHorta } from './src/actions';
+import { selecionarHorta, selecionarPlanta } from './src/actions';
 import { useStore } from './src/flux';
 import {
   AvisosScreen,
   CriarHortaScreen,
   CriarPlantaScreen,
+  DetalhePlantaScreen,
   HortasScreen,
   MenuScreen,
   PlantasHortaPlaceholderScreen,
 } from './src/screens';
-import { getStores, getHortaSelecionada, iniciarStores } from './src/stores';
+import {
+  getHortaSelecionada,
+  getPlantaSelecionada,
+  getStores,
+  iniciarStores,
+} from './src/stores';
 
 const COR_FUNDO = '#000000';
 
@@ -21,6 +27,7 @@ const ECRAS = Object.freeze({
   CRIAR_HORTA: 'CRIAR_HORTA',
   PLANTAS: 'PLANTAS',
   CRIAR_PLANTA: 'CRIAR_PLANTA',
+  DETALHE_PLANTA: 'DETALHE_PLANTA',
   AVISOS: 'AVISOS',
 });
 
@@ -28,12 +35,21 @@ iniciarStores();
 
 function AppContent() {
   const hortaState = useStore(getStores().horta);
+  const plantaState = useStore(getStores().planta);
   const hortaSelecionada = getHortaSelecionada(hortaState);
+  const plantaSelecionada = getPlantaSelecionada(plantaState);
   const [ecra, setEcra] = useState(ECRAS.MENU);
 
   const voltarAtras = useCallback(
     function voltar() {
+      if (ecra === ECRAS.DETALHE_PLANTA) {
+        selecionarPlanta(null);
+        setEcra(ECRAS.PLANTAS);
+        return true;
+      }
+
       if (ecra === ECRAS.PLANTAS) {
+        selecionarPlanta(null);
         selecionarHorta(null);
         setEcra(ECRAS.HORTAS);
         return true;
@@ -93,6 +109,15 @@ function AppContent() {
     setEcra(ECRAS.PLANTAS);
   }
 
+  function abrirDetalhePlanta() {
+    setEcra(ECRAS.DETALHE_PLANTA);
+  }
+
+  function aoApagarPlanta() {
+    selecionarPlanta(null);
+    setEcra(ECRAS.PLANTAS);
+  }
+
   function abrirAvisos() {
     setEcra(ECRAS.AVISOS);
   }
@@ -114,6 +139,24 @@ function AppContent() {
       <PlantasHortaPlaceholderScreen
         horta={hortaSelecionada}
         onCriarPlanta={abrirCriarPlanta}
+        onAbrirPlanta={abrirDetalhePlanta}
+        onVoltar={voltarAtras}
+      />
+    );
+  } else if (ecra === ECRAS.DETALHE_PLANTA && plantaSelecionada !== null) {
+    conteudo = (
+      <DetalhePlantaScreen
+        planta={plantaSelecionada}
+        onVoltar={voltarAtras}
+        onApagada={aoApagarPlanta}
+      />
+    );
+  } else if (ecra === ECRAS.DETALHE_PLANTA && hortaSelecionada !== null) {
+    conteudo = (
+      <PlantasHortaPlaceholderScreen
+        horta={hortaSelecionada}
+        onCriarPlanta={abrirCriarPlanta}
+        onAbrirPlanta={abrirDetalhePlanta}
         onVoltar={voltarAtras}
       />
     );

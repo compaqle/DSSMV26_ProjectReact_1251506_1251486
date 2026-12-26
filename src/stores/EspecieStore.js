@@ -6,6 +6,8 @@ const initialState = {
   erro: null,
   especieEscolhida: null,
   cuidadosPorPid: {},
+  carregandoDetalhe: false,
+  erroDetalhe: null,
 };
 
 function mensagemDeErro(erroRecebido, mensagemPorOmissao) {
@@ -60,6 +62,40 @@ function especieReducer(state = initialState, action) {
         especieEscolhida: escolhida,
       };
     }
+    case ActionTypes.ESPECIE_DETALHE_CARREGAR:
+      return {
+        ...state,
+        carregandoDetalhe: true,
+        erroDetalhe: null,
+      };
+    case ActionTypes.ESPECIE_DETALHE_CARREGADO: {
+      const novoMapa = { ...state.cuidadosPorPid };
+      if (
+        typeof action.pid === 'string' &&
+        action.pid.trim() !== '' &&
+        action.cuidados !== null &&
+        action.cuidados !== undefined
+      ) {
+        const pidLimpo = action.pid.trim();
+        novoMapa[pidLimpo] = criarCuidadosEspecie(action.cuidados);
+      }
+
+      return {
+        ...state,
+        cuidadosPorPid: novoMapa,
+        carregandoDetalhe: false,
+        erroDetalhe: null,
+      };
+    }
+    case ActionTypes.ESPECIE_DETALHE_ERRO:
+      return {
+        ...state,
+        carregandoDetalhe: false,
+        erroDetalhe: mensagemDeErro(
+          action.erro,
+          'Não foi possível carregar os detalhes da espécie.',
+        ),
+      };
     default:
       return state;
   }
@@ -71,6 +107,24 @@ export function getEspecies(state) {
 
 export function getEspecieEscolhida(state) {
   return state.especieEscolhida;
+}
+
+export function getCuidadosPorPid(state, pid) {
+  if (typeof pid !== 'string') {
+    return null;
+  }
+
+  const pidLimpo = pid.trim();
+  if (pidLimpo === '') {
+    return null;
+  }
+
+  const cuidados = state.cuidadosPorPid[pidLimpo];
+  if (cuidados === undefined) {
+    return null;
+  }
+
+  return cuidados;
 }
 
 function numeroOuNulo(valor) {

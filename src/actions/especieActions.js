@@ -1,5 +1,5 @@
 import { ActionTypes, AppDispatcher } from '../flux';
-import { fetchEspecies } from '../services';
+import { fetchDetalheEspecie, fetchEspecies } from '../services';
 
 function mensagemDeErro(erroRecebido, mensagemPorOmissao) {
   if (erroRecebido !== null && erroRecebido !== undefined) {
@@ -38,4 +38,32 @@ export function selecionarEspecie(especie) {
     type: ActionTypes.ESPECIE_SELECIONAR,
     especie,
   });
+}
+
+export async function carregarDetalheEspecie(pid) {
+  if (typeof pid !== 'string' || pid.trim() === '') {
+    return;
+  }
+
+  const pidLimpo = pid.trim();
+  AppDispatcher.dispatch({
+    type: ActionTypes.ESPECIE_DETALHE_CARREGAR,
+  });
+
+  try {
+    const cuidados = await fetchDetalheEspecie(pidLimpo);
+    AppDispatcher.dispatch({
+      type: ActionTypes.ESPECIE_DETALHE_CARREGADO,
+      pid: pidLimpo,
+      cuidados,
+    });
+  } catch (error) {
+    AppDispatcher.dispatch({
+      type: ActionTypes.ESPECIE_DETALHE_ERRO,
+      erro: mensagemDeErro(
+        error,
+        'Não foi possível carregar os detalhes da espécie.',
+      ),
+    });
+  }
 }

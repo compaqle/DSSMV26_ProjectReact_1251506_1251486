@@ -4,5 +4,14 @@ export {
   detetarLocalizacao,
   selecionarHorta,
 } from './hortaActions';
-export { adicionarPlanta, carregarPlantas } from './plantaActions';
-export { pesquisarEspecies, selecionarEspecie } from './especieActions';
+export {
+  adicionarPlanta,
+  carregarPlantas,
+  removerPlanta,
+  selecionarPlanta,
+} from './plantaActions';
+export {
+  carregarDetalheEspecie,
+  pesquisarEspecies,
+  selecionarEspecie,
+} from './especieActions';
