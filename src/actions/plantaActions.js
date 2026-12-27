@@ -23,6 +23,7 @@ export async function carregarPlantas(hortaId) {
     const plantas = await fetchPlantas(hortaId);
     AppDispatcher.dispatch({
       type: ActionTypes.PLANTA_CARREGADA,
+      hortaId,
       plantas,
     });
   } catch (error) {

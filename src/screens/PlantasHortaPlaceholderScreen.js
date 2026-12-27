@@ -35,13 +35,10 @@ export function PlantasHortaPlaceholderScreen(props) {
       if (estadoPlanta.carregando) {
         return;
       }
-      if (estadoPlanta.erro !== null) {
-        return;
-      }
 
       carregarPlantas(props.horta.id);
     },
-    [],
+    [props.horta.id],
   );
 
   function fecharHorta() {

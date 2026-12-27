@@ -37,9 +37,19 @@ function plantaReducer(state = initialState, action) {
         erro: null,
       };
     case ActionTypes.PLANTA_CARREGADA: {
-      let plantas = [];
+      let novasPlantas = [];
       if (Array.isArray(action.plantas)) {
-        plantas = action.plantas;
+        novasPlantas = action.plantas;
+      }
+
+      let plantas = novasPlantas;
+      if (action.hortaId !== null && action.hortaId !== undefined) {
+        const plantasDeOutrasHortas = state.plantas.filter(
+          function deOutraHorta(planta) {
+            return planta.hortaId !== action.hortaId;
+          },
+        );
+        plantas = [...plantasDeOutrasHortas, ...novasPlantas];
       }
 
       let plantaSelecionadaId = null;
