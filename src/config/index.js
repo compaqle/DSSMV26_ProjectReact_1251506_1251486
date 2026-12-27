@@ -39,3 +39,9 @@ export function getOpenPlantbookConfig() {
     clientSecret,
   };
 }
+
+export function getOpenMeteoConfig() {
+  return {
+    baseUrl: 'https://api.open-meteo.com/v1',
+  };
+}

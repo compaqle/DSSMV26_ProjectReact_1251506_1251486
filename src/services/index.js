@@ -26,3 +26,7 @@ export {
   obterCoordenadas,
   pedirPermissaoLocalizacao,
 } from './localizacaoService';
+export {
+  fetchMeteorologia,
+  mapMeteorologiaFromDto,
+} from './meteorologiaService';
