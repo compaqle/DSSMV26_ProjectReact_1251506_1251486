@@ -96,6 +96,14 @@ function especieReducer(state = initialState, action) {
           'Não foi possível carregar os detalhes da espécie.',
         ),
       };
+    case ActionTypes.ESPECIE_LIMPAR_PESQUISA:
+      return {
+        ...state,
+        especies: [],
+        carregando: false,
+        erro: null,
+        especieEscolhida: null,
+      };
     default:
       return state;
   }

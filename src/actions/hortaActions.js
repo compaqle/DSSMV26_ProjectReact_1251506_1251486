@@ -80,3 +80,9 @@ export async function detetarLocalizacao() {
     return null;
   }
 }
+
+export function limparFormularioHorta() {
+  AppDispatcher.dispatch({
+    type: ActionTypes.HORTA_LIMPAR_FORMULARIO,
+  });
+}

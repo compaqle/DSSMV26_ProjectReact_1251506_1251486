@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -6,7 +6,11 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import { adicionarHorta, detetarLocalizacao } from '../actions';
+import {
+  adicionarHorta,
+  detetarLocalizacao,
+  limparFormularioHorta,
+} from '../actions';
 import { BotaoAcao, CabecalhoEcra, CampoTexto, ErroBox } from '../components';
 import { useStore } from '../flux';
 import { getStores } from '../stores';
@@ -40,6 +44,10 @@ export function CriarHortaScreen(props) {
   const [latitude, setLatitude] = useState('');
   const [longitude, setLongitude] = useState('');
   const [erroValidacao, setErroValidacao] = useState(null);
+
+  useEffect(function limparAoAbrir() {
+    limparFormularioHorta();
+  }, []);
 
   async function guardarHorta() {
     const nomeLimpo = nome.trim();

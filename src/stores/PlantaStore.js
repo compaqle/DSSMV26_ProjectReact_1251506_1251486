@@ -139,6 +139,11 @@ function plantaReducer(state = initialState, action) {
           'Não foi possível apagar a planta.',
         ),
       };
+    case ActionTypes.PLANTA_LIMPAR_FORMULARIO:
+      return {
+        ...state,
+        erroCriar: null,
+      };
     default:
       return state;
   }

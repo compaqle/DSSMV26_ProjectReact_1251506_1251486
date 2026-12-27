@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -10,6 +10,8 @@ import {
 } from 'react-native';
 import {
   adicionarPlanta,
+  limparFormularioPlanta,
+  limparPesquisaEspecies,
   pesquisarEspecies,
   selecionarEspecie,
 } from '../actions';
@@ -33,6 +35,11 @@ export function CriarPlantaScreen(props) {
   const [termoPesquisa, setTermoPesquisa] = useState('');
   const [erroValidacao, setErroValidacao] = useState(null);
   const [pesquisaFeita, setPesquisaFeita] = useState(false);
+
+  useEffect(function limparAoAbrir() {
+    limparFormularioPlanta();
+    limparPesquisaEspecies();
+  }, []);
 
   function alterarNome(texto) {
     setNome(texto);

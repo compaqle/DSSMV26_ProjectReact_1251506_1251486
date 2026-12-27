@@ -124,6 +124,12 @@ function hortaReducer(state = initialState, action) {
           'Não foi possível obter a localização.',
         ),
       };
+    case ActionTypes.HORTA_LIMPAR_FORMULARIO:
+      return {
+        ...state,
+        erroCriar: null,
+        erroLocalizacao: null,
+      };
     default:
       return state;
   }

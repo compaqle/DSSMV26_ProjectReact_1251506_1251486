@@ -81,3 +81,9 @@ export async function removerPlanta(plantaId) {
     return false;
   }
 }
+
+export function limparFormularioPlanta() {
+  AppDispatcher.dispatch({
+    type: ActionTypes.PLANTA_LIMPAR_FORMULARIO,
+  });
+}

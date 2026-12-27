@@ -67,3 +67,9 @@ export async function carregarDetalheEspecie(pid) {
     });
   }
 }
+
+export function limparPesquisaEspecies() {
+  AppDispatcher.dispatch({
+    type: ActionTypes.ESPECIE_LIMPAR_PESQUISA,
+  });
+}
