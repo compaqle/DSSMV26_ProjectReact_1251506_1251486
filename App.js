@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { BackHandler, StatusBar, StyleSheet } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { selecionarHorta, selecionarPlanta } from './src/actions';
@@ -33,6 +33,34 @@ const ECRAS = Object.freeze({
 
 iniciarStores();
 
+function navegarParaTras(ecraAtual, setEcra) {
+  if (ecraAtual === ECRAS.DETALHE_PLANTA) {
+    selecionarPlanta(null);
+    setEcra(ECRAS.PLANTAS);
+    return true;
+  }
+
+  if (ecraAtual === ECRAS.PLANTAS) {
+    selecionarPlanta(null);
+    selecionarHorta(null);
+    setEcra(ECRAS.HORTAS);
+    return true;
+  }
+
+  if (ecraAtual === ECRAS.CRIAR_HORTA) {
+    setEcra(ECRAS.HORTAS);
+    return true;
+  }
+
+  if (ecraAtual === ECRAS.CRIAR_PLANTA) {
+    setEcra(ECRAS.PLANTAS);
+    return true;
+  }
+
+  setEcra(ECRAS.MENU);
+  return true;
+}
+
 function AppContent() {
   const hortaState = useStore(getStores().horta);
   const plantaState = useStore(getStores().planta);
@@ -40,36 +68,9 @@ function AppContent() {
   const plantaSelecionada = getPlantaSelecionada(plantaState);
   const [ecra, setEcra] = useState(ECRAS.MENU);
 
-  const voltarAtras = useCallback(
-    function voltar() {
-      if (ecra === ECRAS.DETALHE_PLANTA) {
-        selecionarPlanta(null);
-        setEcra(ECRAS.PLANTAS);
-        return true;
-      }
-
-      if (ecra === ECRAS.PLANTAS) {
-        selecionarPlanta(null);
-        selecionarHorta(null);
-        setEcra(ECRAS.HORTAS);
-        return true;
-      }
-
-      if (ecra === ECRAS.CRIAR_HORTA) {
-        setEcra(ECRAS.HORTAS);
-        return true;
-      }
-
-      if (ecra === ECRAS.CRIAR_PLANTA) {
-        setEcra(ECRAS.PLANTAS);
-        return true;
-      }
-
-      setEcra(ECRAS.MENU);
-      return true;
-    },
-    [ecra],
-  );
+  function voltarAtras() {
+    return navegarParaTras(ecra, setEcra);
+  }
 
   useEffect(
     function tratarBotaoFisico() {
@@ -79,14 +80,16 @@ function AppContent() {
 
       const subscription = BackHandler.addEventListener(
         'hardwareBackPress',
-        voltarAtras,
+        function aoPremirBotaoFisico() {
+          return navegarParaTras(ecra, setEcra);
+        },
       );
 
       return function cancelarSubscricao() {
         subscription.remove();
       };
     },
-    [ecra, voltarAtras],
+    [ecra],
   );
 
   function abrirHortas() {
