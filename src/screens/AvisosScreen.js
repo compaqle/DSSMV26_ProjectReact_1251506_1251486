@@ -29,9 +29,11 @@ function textoHortasSemCoordenadas(quantidade) {
 }
 
 export function AvisosScreen(props) {
-  const { avisos, carregando, erro, hortasSemCoordenadas } = useStore(
-    getStores().aviso,
-  );
+  const estado = useStore(getStores().aviso);
+  const avisos = estado.avisos;
+  const carregando = estado.carregando;
+  const erro = estado.erro;
+  const hortasSemCoordenadas = estado.hortasSemCoordenadas;
 
   useEffect(function carregarAoAbrir() {
     const estadoAtual = getStores().aviso.getState();

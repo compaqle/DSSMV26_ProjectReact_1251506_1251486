@@ -20,7 +20,10 @@ const COR_FUNDO = '#000000';
 const COR_TEXTO = '#FFFFFF';
 
 export function HortasScreen(props) {
-  const { hortas, carregando, erro } = useStore(getStores().horta);
+  const estado = useStore(getStores().horta);
+  const hortas = estado.hortas;
+  const carregando = estado.carregando;
+  const erro = estado.erro;
 
   useEffect(function carregarAoAbrir() {
     const estadoAtual = getStores().horta.getState();

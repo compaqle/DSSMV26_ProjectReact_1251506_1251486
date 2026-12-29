@@ -29,7 +29,9 @@ function chaveEspecie(especie) {
 
 export function CriarPlantaScreen(props) {
   const especieState = useStore(getStores().especie);
-  const { aCriar, erroCriar } = useStore(getStores().planta);
+  const plantaState = useStore(getStores().planta);
+  const aCriar = plantaState.aCriar;
+  const erroCriar = plantaState.erroCriar;
 
   const [nome, setNome] = useState('');
   const [termoPesquisa, setTermoPesquisa] = useState('');

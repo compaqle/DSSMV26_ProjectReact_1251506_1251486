@@ -36,8 +36,11 @@ function formatarCoordenada(numero) {
 }
 
 export function CriarHortaScreen(props) {
-  const { aCriar, erroCriar, aDetetarLocalizacao, erroLocalizacao } =
-    useStore(getStores().horta);
+  const estado = useStore(getStores().horta);
+  const aCriar = estado.aCriar;
+  const erroCriar = estado.erroCriar;
+  const aDetetarLocalizacao = estado.aDetetarLocalizacao;
+  const erroLocalizacao = estado.erroLocalizacao;
 
   const [nome, setNome] = useState('');
   const [localizacao, setLocalizacao] = useState('');
