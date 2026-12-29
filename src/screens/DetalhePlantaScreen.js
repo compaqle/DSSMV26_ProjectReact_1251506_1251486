@@ -152,6 +152,13 @@ export function DetalhePlantaScreen(props) {
         {blocoCuidados}
 
         <BotaoAcao
+          titulo="Diário da Planta"
+          onPress={props.onAbrirDiario}
+          desativado={aRemover}
+          estilo={styles.botaoDiario}
+        />
+
+        <BotaoAcao
           titulo="Apagar planta"
           onPress={pedirConfirmacaoApagar}
           carregando={aRemover}
@@ -203,6 +210,10 @@ const styles = StyleSheet.create({
     color: COR_TEXTO,
     fontSize: 14,
     marginBottom: 16,
+  },
+  botaoDiario: {
+    backgroundColor: COR_VERDE,
+    marginTop: 12,
   },
   botaoApagar: {
     backgroundColor: COR_PERIGO,

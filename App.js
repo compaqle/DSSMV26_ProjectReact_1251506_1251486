@@ -8,6 +8,7 @@ import {
   CriarHortaScreen,
   CriarPlantaScreen,
   DetalhePlantaScreen,
+  DiarioPlantaScreen,
   HortasScreen,
   MenuScreen,
   PlantasHortaPlaceholderScreen,
@@ -28,12 +29,18 @@ const ECRAS = Object.freeze({
   PLANTAS: 'PLANTAS',
   CRIAR_PLANTA: 'CRIAR_PLANTA',
   DETALHE_PLANTA: 'DETALHE_PLANTA',
+  DIARIO_PLANTA: 'DIARIO_PLANTA',
   AVISOS: 'AVISOS',
 });
 
 iniciarStores();
 
 function navegarParaTras(ecraAtual, setEcra) {
+  if (ecraAtual === ECRAS.DIARIO_PLANTA) {
+    setEcra(ECRAS.DETALHE_PLANTA);
+    return true;
+  }
+
   if (ecraAtual === ECRAS.DETALHE_PLANTA) {
     selecionarPlanta(null);
     setEcra(ECRAS.PLANTAS);
@@ -116,6 +123,10 @@ function AppContent() {
     setEcra(ECRAS.DETALHE_PLANTA);
   }
 
+  function abrirDiarioPlanta() {
+    setEcra(ECRAS.DIARIO_PLANTA);
+  }
+
   function aoApagarPlanta() {
     selecionarPlanta(null);
     setEcra(ECRAS.PLANTAS);
@@ -146,12 +157,20 @@ function AppContent() {
         onVoltar={voltarAtras}
       />
     );
+  } else if (ecra === ECRAS.DIARIO_PLANTA && plantaSelecionada !== null) {
+    conteudo = (
+      <DiarioPlantaScreen
+        planta={plantaSelecionada}
+        onVoltar={voltarAtras}
+      />
+    );
   } else if (ecra === ECRAS.DETALHE_PLANTA && plantaSelecionada !== null) {
     conteudo = (
       <DetalhePlantaScreen
         planta={plantaSelecionada}
         onVoltar={voltarAtras}
         onApagada={aoApagarPlanta}
+        onAbrirDiario={abrirDiarioPlanta}
       />
     );
   } else if (ecra === ECRAS.DETALHE_PLANTA && hortaSelecionada !== null) {

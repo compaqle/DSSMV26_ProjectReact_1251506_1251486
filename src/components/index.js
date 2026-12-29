@@ -8,3 +8,4 @@ export { ErroBox } from './ErroBox';
 export { EspecieCard } from './EspecieCard';
 export { HortaCard } from './HortaCard';
 export { PlantaCard } from './PlantaCard';
+export { RegistoDiarioCard } from './RegistoDiarioCard';

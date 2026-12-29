@@ -9,6 +9,8 @@ const initialState = {
   erroCriar: null,
   aRemover: false,
   erroRemover: null,
+  aAtualizarDiario: false,
+  erroRegisto: null,
 };
 
 function mensagemDeErro(erroRecebido, mensagemPorOmissao) {
@@ -21,6 +23,19 @@ function mensagemDeErro(erroRecebido, mensagemPorOmissao) {
 function existePlanta(plantas, plantaId) {
   return plantas.some(function mesmaPlanta(planta) {
     return planta.id === plantaId;
+  });
+}
+
+function substituirPlanta(plantas, plantaAtualizada) {
+  if (plantaAtualizada === null || plantaAtualizada === undefined) {
+    return plantas;
+  }
+
+  return plantas.map(function atualizarSeMesma(planta) {
+    if (planta.id === plantaAtualizada.id) {
+      return plantaAtualizada;
+    }
+    return planta;
   });
 }
 
@@ -112,6 +127,7 @@ function plantaReducer(state = initialState, action) {
         ...state,
         plantaSelecionadaId: plantaId,
         erroRemover: null,
+        erroRegisto: null,
       };
     }
     case ActionTypes.PLANTA_REMOVER:
@@ -153,6 +169,35 @@ function plantaReducer(state = initialState, action) {
       return {
         ...state,
         erroCriar: null,
+      };
+    case ActionTypes.REGISTO_ADICIONAR:
+    case ActionTypes.REGISTO_REMOVER:
+      return {
+        ...state,
+        aAtualizarDiario: true,
+        erroRegisto: null,
+      };
+    case ActionTypes.REGISTO_ADICIONADO:
+    case ActionTypes.REGISTO_REMOVIDO:
+      return {
+        ...state,
+        plantas: substituirPlanta(state.plantas, action.planta),
+        aAtualizarDiario: false,
+        erroRegisto: null,
+      };
+    case ActionTypes.REGISTO_ERRO:
+      return {
+        ...state,
+        aAtualizarDiario: false,
+        erroRegisto: mensagemDeErro(
+          action.erro,
+          'Erro ao atualizar o diário da planta.',
+        ),
+      };
+    case ActionTypes.REGISTO_LIMPAR_ERRO:
+      return {
+        ...state,
+        erroRegisto: null,
       };
     default:
       return state;
@@ -278,6 +323,16 @@ export function setTextoRegisto(registo, texto) {
 
 export function setFotoRegisto(registo, fotoBase64) {
   return { ...registo, fotoBase64 };
+}
+
+export function getDiarioOrdenado(planta) {
+  if (!planta || !Array.isArray(planta.diario)) {
+    return [];
+  }
+
+  return [...planta.diario].sort(function maisRecentePrimeiro(a, b) {
+    return (b.dataHora || 0) - (a.dataHora || 0);
+  });
 }
 
 export function criarPlantaStore() {

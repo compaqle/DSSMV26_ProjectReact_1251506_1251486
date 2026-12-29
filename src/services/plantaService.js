@@ -1,4 +1,9 @@
-import { restDbDelete, restDbGet, restDbPost } from './restDbClient';
+import {
+  restDbDelete,
+  restDbGet,
+  restDbPost,
+  restDbPut,
+} from './restDbClient';
 
 function toNumberOuZero(value) {
   if (value === null || value === undefined) {
@@ -35,6 +40,34 @@ function toIdOuNulo(dto) {
   return null;
 }
 
+function mapRegistoDiarioFromDto(dto) {
+  if (!dto) {
+    return null;
+  }
+
+  const texto = (dto.texto || '').trim();
+  const fotoBase64 = dto.fotoBase64 || '';
+
+  if (texto === '' && fotoBase64 === '') {
+    return null;
+  }
+
+  return {
+    id: toIdOuNulo(dto),
+    texto,
+    dataHora: toNumberOuZero(dto.dataHora),
+    fotoBase64,
+  };
+}
+
+function mapRegistoDiarioToDto(registo) {
+  return {
+    texto: (registo.texto || '').trim(),
+    dataHora: toNumberOuZero(registo.dataHora),
+    fotoBase64: registo.fotoBase64 || '',
+  };
+}
+
 export function mapPlantaFromDto(dto) {
   let nome = toTextOrNull(dto.nome);
   if (nome === null) {
@@ -48,7 +81,13 @@ export function mapPlantaFromDto(dto) {
 
   let diario = [];
   if (Array.isArray(dto.diario)) {
-    diario = [...dto.diario];
+    diario = dto.diario
+      .map(function mapearRegisto(item) {
+        return mapRegistoDiarioFromDto(item);
+      })
+      .filter(function registoValido(item) {
+        return item !== null;
+      });
   }
 
   return {
@@ -65,7 +104,13 @@ export function mapPlantaFromDto(dto) {
 export function mapPlantaToDto(planta) {
   let diario = [];
   if (Array.isArray(planta.diario)) {
-    diario = [...planta.diario];
+    diario = planta.diario
+      .filter(function registoExistente(item) {
+        return item !== null && item !== undefined && typeof item === 'object';
+      })
+      .map(function mapearRegisto(item) {
+        return mapRegistoDiarioToDto(item);
+      });
   }
 
   const dto = {
@@ -110,6 +155,22 @@ export async function createPlanta(params) {
   }
 
   return mapPlantaFromDto(dto);
+}
+
+export async function updatePlanta(planta) {
+  if (!planta || !planta.id) {
+    throw new Error('Identificador da planta em falta.');
+  }
+
+  const idLimpo = String(planta.id).trim();
+  const dto = mapPlantaToDto(planta);
+  const updated = await restDbPut(`/planta/${encodeURIComponent(idLimpo)}`, dto);
+
+  if (updated && typeof updated === 'object') {
+    return mapPlantaFromDto(updated);
+  }
+
+  return mapPlantaFromDto({ ...dto, _id: idLimpo });
 }
 
 export async function deletePlanta(plantaId) {

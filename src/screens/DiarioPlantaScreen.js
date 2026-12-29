@@ -1,0 +1,265 @@
+import React, { useEffect, useState } from 'react';
+import {
+  Alert,
+  Image,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+import {
+  adicionarRegistoDiario,
+  capturarFotoDiario,
+  limparErroRegisto,
+  removerRegistoDiario,
+} from '../actions';
+import {
+  BotaoAcao,
+  CabecalhoEcra,
+  ErroBox,
+  RegistoDiarioCard,
+} from '../components';
+import { useStore } from '../flux';
+import { getDiarioOrdenado, getStores } from '../stores';
+
+const COR_FUNDO = '#000000';
+const COR_CARTAO = '#141414';
+const COR_VERDE = '#2E7D32';
+const COR_VERDE_ESCURO = '#1B5E20';
+const COR_PERIGO = '#B71C1C';
+const COR_TEXTO = '#FFFFFF';
+const COR_PLACEHOLDER = '#C8E6C9';
+
+export function DiarioPlantaScreen(props) {
+  const plantaState = useStore(getStores().planta);
+  const planta = props.planta;
+
+  const [texto, setTexto] = useState('');
+  const [fotoBase64, setFotoBase64] = useState('');
+  const [erroValidacao, setErroValidacao] = useState(null);
+
+  const { aAtualizarDiario, erroRegisto } = plantaState;
+
+  useEffect(function limparAoAbrir() {
+    limparErroRegisto();
+  }, []);
+
+  function aoAlterarTexto(novoTexto) {
+    setTexto(novoTexto);
+    if (erroValidacao !== null) {
+      setErroValidacao(null);
+    }
+  }
+
+  async function abrirCamera() {
+    setErroValidacao(null);
+    const fotoCapturada = await capturarFotoDiario();
+    if (fotoCapturada) {
+      setFotoBase64(fotoCapturada);
+    }
+  }
+
+  function removerFotoPreview() {
+    setFotoBase64('');
+  }
+
+  async function guardarRegisto() {
+    if (texto.trim() === '' && fotoBase64 === '') {
+      setErroValidacao('Escreve uma nota ou tira uma fotografia para guardar.');
+      return;
+    }
+
+    setErroValidacao(null);
+    const sucesso = await adicionarRegistoDiario(planta, texto, fotoBase64);
+    if (sucesso) {
+      setTexto('');
+      setFotoBase64('');
+    }
+  }
+
+  function pedirConfirmacaoApagar(registo) {
+    Alert.alert(
+      'Apagar registo',
+      'Tens a certeza que queres apagar este registo do diário?',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Apagar',
+          style: 'destructive',
+          onPress: function confirmarApagar() {
+            removerRegistoDiario(planta, registo);
+          },
+        },
+      ],
+    );
+  }
+
+  const registos = getDiarioOrdenado(planta);
+
+  let blocoErro = null;
+  if (erroValidacao !== null) {
+    blocoErro = <ErroBox mensagem={erroValidacao} />;
+  } else if (erroRegisto !== null) {
+    blocoErro = <ErroBox mensagem={erroRegisto} />;
+  }
+
+  let blocoPreview = null;
+  if (fotoBase64 !== '') {
+    blocoPreview = (
+      <View style={styles.previewContainer}>
+        <Image
+          source={{ uri: `data:image/jpeg;base64,${fotoBase64}` }}
+          style={styles.previewImagem}
+          resizeMode="cover"
+        />
+        <BotaoAcao
+          titulo="Remover foto"
+          onPress={removerFotoPreview}
+          desativado={aAtualizarDiario}
+          estilo={styles.botaoRemoverFoto}
+        />
+      </View>
+    );
+  }
+
+  let blocoLista = null;
+  if (registos.length === 0) {
+    blocoLista = (
+      <Text style={styles.textoVazio}>
+        Ainda não existem registos no diário desta planta.
+      </Text>
+    );
+  } else {
+    blocoLista = registos.map(function renderizarRegisto(registo, index) {
+      return (
+        <RegistoDiarioCard
+          key={`${registo.dataHora}-${index}`}
+          registo={registo}
+          desativado={aAtualizarDiario}
+          onApagar={function aoApagar() {
+            pedirConfirmacaoApagar(registo);
+          }}
+        />
+      );
+    });
+  }
+
+  return (
+    <View style={styles.container}>
+      <CabecalhoEcra
+        titulo={`Diário: ${planta.nome}`}
+        onVoltar={props.onVoltar}
+        voltarDesativado={aAtualizarDiario}
+      />
+
+      <ScrollView
+        contentContainerStyle={styles.conteudo}
+        keyboardShouldPersistTaps="handled">
+        {blocoErro}
+
+        <View style={styles.cartaoFormulario}>
+          <Text style={styles.label}>
+            Novo registo (associado ao dia de hoje)
+          </Text>
+          <TextInput
+            value={texto}
+            onChangeText={aoAlterarTexto}
+            placeholder="Escreve o estado da planta, notas de crescimento..."
+            placeholderTextColor={COR_PLACEHOLDER}
+            multiline={true}
+            numberOfLines={4}
+            textAlignVertical="top"
+            editable={!aAtualizarDiario}
+            style={styles.campoTexto}
+          />
+
+          {blocoPreview}
+
+          <BotaoAcao
+            titulo="Abrir câmara"
+            onPress={abrirCamera}
+            desativado={aAtualizarDiario}
+            estilo={styles.botaoCamera}
+          />
+
+          <BotaoAcao
+            titulo="Guardar registo"
+            onPress={guardarRegisto}
+            carregando={aAtualizarDiario}
+            desativado={aAtualizarDiario}
+            estilo={styles.botaoGuardar}
+          />
+        </View>
+
+        <Text style={styles.tituloSecao}>Histórico do diário</Text>
+        {blocoLista}
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    padding: 16,
+    backgroundColor: COR_FUNDO,
+  },
+  conteudo: {
+    paddingBottom: 24,
+  },
+  cartaoFormulario: {
+    backgroundColor: COR_CARTAO,
+    borderColor: COR_VERDE,
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 14,
+    marginBottom: 20,
+  },
+  label: {
+    color: COR_TEXTO,
+    fontSize: 14,
+    fontWeight: '600',
+    marginBottom: 8,
+  },
+  campoTexto: {
+    backgroundColor: COR_VERDE,
+    color: COR_TEXTO,
+    fontSize: 15,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderRadius: 10,
+    minHeight: 96,
+    marginBottom: 12,
+  },
+  previewContainer: {
+    marginBottom: 12,
+  },
+  previewImagem: {
+    width: '100%',
+    height: 180,
+    borderRadius: 10,
+    marginBottom: 8,
+  },
+  botaoRemoverFoto: {
+    backgroundColor: COR_PERIGO,
+  },
+  botaoCamera: {
+    backgroundColor: COR_VERDE_ESCURO,
+    marginBottom: 10,
+  },
+  botaoGuardar: {
+    backgroundColor: COR_VERDE,
+  },
+  tituloSecao: {
+    color: COR_TEXTO,
+    fontSize: 16,
+    fontWeight: '700',
+    marginBottom: 10,
+  },
+  textoVazio: {
+    color: COR_TEXTO,
+    fontSize: 14,
+    marginTop: 4,
+  },
+});

@@ -1,5 +1,11 @@
 import { ActionTypes, AppDispatcher } from '../flux';
-import { createPlanta, deletePlanta, fetchPlantas } from '../services';
+import {
+  createPlanta,
+  deletePlanta,
+  fetchPlantas,
+  tirarFoto,
+  updatePlanta,
+} from '../services';
 
 function mensagemDeErro(erroRecebido, mensagemPorOmissao) {
   if (erroRecebido !== null && erroRecebido !== undefined) {
@@ -86,5 +92,115 @@ export async function removerPlanta(plantaId) {
 export function limparFormularioPlanta() {
   AppDispatcher.dispatch({
     type: ActionTypes.PLANTA_LIMPAR_FORMULARIO,
+  });
+}
+
+export async function capturarFotoDiario() {
+  AppDispatcher.dispatch({
+    type: ActionTypes.REGISTO_LIMPAR_ERRO,
+  });
+
+  try {
+    return await tirarFoto();
+  } catch (error) {
+    AppDispatcher.dispatch({
+      type: ActionTypes.REGISTO_ERRO,
+      erro: mensagemDeErro(error, 'Não foi possível tirar a fotografia.'),
+    });
+    return null;
+  }
+}
+
+export async function adicionarRegistoDiario(planta, texto, fotoBase64) {
+  let textoLimpo = (texto || '').trim();
+  const fotoLimpa = fotoBase64 || '';
+
+  if (textoLimpo === '' && fotoLimpa !== '') {
+    textoLimpo = 'Foto adicionada';
+  }
+
+  AppDispatcher.dispatch({
+    type: ActionTypes.REGISTO_ADICIONAR,
+  });
+
+  try {
+    const diarioAtual = Array.isArray(planta.diario) ? planta.diario : [];
+    const novoRegisto = {
+      texto: textoLimpo,
+      dataHora: Date.now(),
+      fotoBase64: fotoLimpa,
+    };
+
+    const plantaAtualizada = await updatePlanta({
+      ...planta,
+      diario: [...diarioAtual, novoRegisto],
+    });
+
+    AppDispatcher.dispatch({
+      type: ActionTypes.REGISTO_ADICIONADO,
+      planta: plantaAtualizada,
+    });
+    return true;
+  } catch (error) {
+    AppDispatcher.dispatch({
+      type: ActionTypes.REGISTO_ERRO,
+      erro: mensagemDeErro(
+        error,
+        'Não foi possível guardar o registo no diário.',
+      ),
+    });
+    return false;
+  }
+}
+
+export async function removerRegistoDiario(planta, registoParaApagar) {
+  AppDispatcher.dispatch({
+    type: ActionTypes.REGISTO_REMOVER,
+  });
+
+  try {
+    const diarioAtual = Array.isArray(planta.diario) ? planta.diario : [];
+    const novoDiario = [];
+    let jaRemoveu = false;
+
+    for (let i = 0; i < diarioAtual.length; i += 1) {
+      const item = diarioAtual[i];
+      const eOAlvo =
+        item.dataHora === registoParaApagar.dataHora &&
+        item.texto === registoParaApagar.texto &&
+        item.fotoBase64 === registoParaApagar.fotoBase64;
+
+      if (!jaRemoveu && eOAlvo) {
+        jaRemoveu = true;
+      } else {
+        novoDiario.push(item);
+      }
+    }
+
+    const plantaAtualizada = await updatePlanta({
+      ...planta,
+      diario: novoDiario,
+    });
+
+    AppDispatcher.dispatch({
+      type: ActionTypes.REGISTO_REMOVIDO,
+      planta: plantaAtualizada,
+    });
+    return true;
+  } catch (error) {
+    AppDispatcher.dispatch({
+      type: ActionTypes.REGISTO_ERRO,
+      erro: mensagemDeErro(
+        error,
+        'Não foi possível apagar o registo do diário.',
+      ),
+    });
+    return false;
+  }
+}
+
+export function limparErroRegisto() {
+  AppDispatcher.dispatch({
+    type: ActionTypes.REGISTO_LIMPAR_ERRO,
   });
 }

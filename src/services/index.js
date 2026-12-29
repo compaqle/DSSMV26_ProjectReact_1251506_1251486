@@ -16,6 +16,7 @@ export {
   fetchPlantas,
   mapPlantaFromDto,
   mapPlantaToDto,
+  updatePlanta,
 } from './plantaService';
 export {
   fetchDetalheEspecie,
@@ -30,3 +31,4 @@ export {
   fetchMeteorologia,
   mapMeteorologiaFromDto,
 } from './meteorologiaService';
+export { pedirPermissaoCamera, tirarFoto } from './cameraService';
