@@ -1,28 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
-function estadoCompleto(state) {
-  return state;
-}
-
-export function useStore(store, selector) {
-  let seletor = selector;
-  if (seletor === undefined) {
-    seletor = estadoCompleto;
-  }
-
-  const selectorRef = useRef(seletor);
-  selectorRef.current = seletor;
-
-  const [selectedState, setSelectedState] = useState(
-    function lerEstadoInicial() {
-      return selectorRef.current(store.getState());
-    },
-  );
+export function useStore(store) {
+  const [state, setState] = useState(store.getState());
 
   useEffect(
     function subscreverStore() {
       function sincronizar() {
-        setSelectedState(selectorRef.current(store.getState()));
+        setState(store.getState());
       }
 
       sincronizar();
@@ -31,5 +15,5 @@ export function useStore(store, selector) {
     [store],
   );
 
-  return selectedState;
+  return state;
 }
