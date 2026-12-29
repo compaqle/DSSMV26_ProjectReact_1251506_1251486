@@ -1,3 +1,4 @@
+export { AvisoCard } from './AvisoCard';
 export { BotaoAcao } from './BotaoAcao';
 export { BotaoVoltar } from './BotaoVoltar';
 export { CabecalhoEcra } from './CabecalhoEcra';
