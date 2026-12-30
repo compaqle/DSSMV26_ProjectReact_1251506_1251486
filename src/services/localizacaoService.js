@@ -58,6 +58,12 @@ export async function obterCoordenadas() {
     throw new Error(ERRO_PERMISSAO);
   }
 
+  /* exemplo do que é retornado pelo obterCoordenadas quando corre bem
+  {
+    latitude: 41.157944,
+    longitude: -8.629105,
+  }
+  */
   try {
     return await obterPosicao({
       enableHighAccuracy: true,

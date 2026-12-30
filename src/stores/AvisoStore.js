@@ -44,6 +44,18 @@ export function criarAviso(params) {
     hortaId = params.hortaId;
   }
 
+  /* exemplo do que é retornado pelo criarAviso (um aviso que aparece no ecra de avisos)
+  {
+    id: '67a1f3b2:67b2c4a1:TEMPERATURA_BAIXA',
+    plantaId: '67b2c4a1',
+    hortaId: '67a1f3b2',
+    nomeHorta: 'Horta Sul',
+    nomePlanta: 'Manjericão',
+    tipo: 'TEMPERATURA_BAIXA',
+    mensagem: 'Temperatura prevista abaixo do mínimo (10°C).',
+    dataHora: 1735516800000,
+  }
+  */
   return {
     id: `${String(hortaId)}:${String(plantaId)}:${String(params.tipo)}`,
     plantaId,

@@ -107,6 +107,16 @@ async function avaliarPlantasDaHorta(horta, previsoes, cacheCuidados) {
     });
   }
 
+  /* exemplo de cada objeto dentro de avaliacoesHorta
+  [
+    {
+      horta: { id: '67a1f3b2', nome: 'Horta Sul', latitude: 41.15, longitude: -8.61 },
+      planta: { id: '67b2c4a1', nome: 'Manjericão', pid: 'ocimum basilicum', ... },
+      cuidados: { minTemp: 10, maxTemp: 32, minSoilMoist: 15, maxSoilMoist: 60, ... },
+      previsoes: [{ temperatura: 16.4, humidadeSolo: 28.5, dataHora: 1735516800000 }, ...],
+    },
+  ]
+  */
   return avaliacoesHorta;
 }
 

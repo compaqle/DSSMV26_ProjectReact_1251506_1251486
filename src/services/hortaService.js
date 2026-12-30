@@ -81,7 +81,24 @@ export async function fetchHortas() {
   if (!Array.isArray(data)) {
     return [];
   }
-
+/* exemplo do que é retornado pelo data.map(mapHortaFromDto)
+[
+  {
+    id: '67a1f3b2',
+    nome: 'Horta Sul',
+    localizacao: 'Quintal',
+    latitude: 41.15,
+    longitude: -8.61,
+  },
+  {
+    id: '67a1f9d8',
+    nome: 'Varanda',
+    localizacao: 'Casa',
+    latitude: 41.17,
+    longitude: -8.60,
+  },
+]
+*/
   return data.map(mapHortaFromDto);
 }
 

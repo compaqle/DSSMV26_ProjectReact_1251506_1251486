@@ -141,6 +141,26 @@ export async function fetchPlantas(hortaId) {
     return [];
   }
 
+  /* exemplo do que é retornado pelo fetchPlantas
+  [
+    {
+      id: '67b2c4a1',
+      hortaId: '67a1f3b2',
+      nome: 'Manjericão',
+      especie: 'Ocimum basilicum',
+      pid: 'ocimum basilicum',
+      ultimaRega: 1735500000000,
+      diario: [
+        {
+          id: 'reg-1',
+          data: 1735500000000,
+          nota: 'Folhas novas a crescer',
+          fotoBase64: null,
+        },
+      ],
+    },
+  ]
+  */
   return data.map(function mapear(dto) {
     return mapPlantaFromDto(dto);
   });

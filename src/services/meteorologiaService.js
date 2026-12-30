@@ -123,6 +123,20 @@ export function mapMeteorologiaFromDto(dto) {
     previsoes.push({ temperatura, humidadeSolo, dataHora });
   }
 
+  /* exemplo do que é retornado pelo mapMeteorologiaFromDto (uma entrada por hora)
+  [
+    {
+      temperatura: 16.4,
+      humidadeSolo: 28.5,
+      dataHora: 1735516800000,
+    },
+    {
+      temperatura: 15.8,
+      humidadeSolo: 28.1,
+      dataHora: 1735520400000,
+    },
+  ]
+  */
   return previsoes;
 }
 

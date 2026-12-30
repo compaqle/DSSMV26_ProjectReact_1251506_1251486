@@ -62,6 +62,14 @@ async function restDbRequest(path, options) {
     if (text === '') {
       return null;
     }
+// exemplo da aparencia do que o json.parse(text) retorna
+// {
+//    _id: '67a1f3b2',
+//    nome: 'Horta Sul',
+//    localizacao: 'Quintal',
+//    latitude: 41.15,
+//    longitude: -8.61,
+//  }
 
     return JSON.parse(text);
   } catch (error) {

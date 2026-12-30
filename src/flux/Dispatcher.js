@@ -6,6 +6,12 @@ export class Dispatcher {
   register(callback) {
     const id = this.nextId;
     this.nextId = this.nextId + 1;
+    /* exemplo do que fica guardado em this.registrations (1 por cada store)
+    [
+      { id: 1, callback: action => { HortaStore._onDispatch(action); } },
+      { id: 2, callback: action => { PlantaStore._onDispatch(action); } },
+    ]
+    */
     this.registrations.push({ id, callback });
     return id;
   }

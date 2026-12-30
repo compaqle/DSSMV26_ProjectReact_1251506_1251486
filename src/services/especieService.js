@@ -159,6 +159,20 @@ export async function fetchEspecies(termo) {
     { Authorization: `Bearer ${token}` },
   );
 
+  /* exemplo do que é retornado pelo fetchEspecies
+  [
+    {
+      pid: 'ocimum basilicum',
+      nomeCientifico: 'Ocimum basilicum',
+      apelido: 'sweet basil',
+    },
+    {
+      pid: 'solanum lycopersicum',
+      nomeCientifico: 'Solanum lycopersicum',
+      apelido: 'tomato',
+    },
+  ]
+  */
   return mapearResposta(resposta);
 }
 
@@ -218,5 +232,22 @@ export async function fetchDetalheEspecie(pid) {
     { Authorization: `Bearer ${token}` },
   );
 
+  /* exemplo do que é retornado pelo fetchDetalheEspecie (cuidados da especie)
+  {
+    minTemp: 10,
+    maxTemp: 32,
+    minEnvHumid: 30,
+    maxEnvHumid: 80,
+    minLightLux: 3500,
+    maxLightLux: 60000,
+    minSoilMoist: 15,
+    maxSoilMoist: 60,
+    minSoilEc: 350,
+    maxSoilEc: 2000,
+    categoria: 'Herb',
+    origem: 'India',
+    imagemUrl: 'https://...',
+  }
+  */
   return mapCuidadosFromDto(resposta);
 }
