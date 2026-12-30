@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
   KeyboardAvoidingView,
-  Platform,
   ScrollView,
   StyleSheet,
   View,
@@ -113,15 +112,8 @@ export function CriarHortaScreen(props) {
     blocoErro = <ErroBox mensagem={mensagemErro} />;
   }
 
-  let comportamentoTeclado;
-  if (Platform.OS === 'ios') {
-    comportamentoTeclado = 'padding';
-  }
-
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={comportamentoTeclado}>
+    <KeyboardAvoidingView style={styles.container}>
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled">
