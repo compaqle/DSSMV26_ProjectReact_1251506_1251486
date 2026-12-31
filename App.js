@@ -11,7 +11,7 @@ import {
   DiarioPlantaScreen,
   HortasScreen,
   MenuScreen,
-  PlantasHortaPlaceholderScreen,
+  PlantasHortaScreen,
 } from './src/screens';
 import {
   getHortaSelecionada,
@@ -150,7 +150,7 @@ function AppContent() {
     );
   } else if (ecra === ECRAS.PLANTAS && hortaSelecionada !== null) {
     conteudo = (
-      <PlantasHortaPlaceholderScreen
+      <PlantasHortaScreen
         horta={hortaSelecionada}
         onCriarPlanta={abrirCriarPlanta}
         onAbrirPlanta={abrirDetalhePlanta}
@@ -175,7 +175,7 @@ function AppContent() {
     );
   } else if (ecra === ECRAS.DETALHE_PLANTA && hortaSelecionada !== null) {
     conteudo = (
-      <PlantasHortaPlaceholderScreen
+      <PlantasHortaScreen
         horta={hortaSelecionada}
         onCriarPlanta={abrirCriarPlanta}
         onAbrirPlanta={abrirDetalhePlanta}

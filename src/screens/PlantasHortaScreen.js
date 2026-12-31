@@ -20,7 +20,7 @@ const COR_FUNDO = '#000000';
 const COR_TEXTO = '#FFFFFF';
 const COR_VERDE = '#2E7D32';
 
-export function PlantasHortaPlaceholderScreen(props) {
+export function PlantasHortaScreen(props) {
   const plantaState = useStore(getStores().planta);
   const plantas = getPlantasDaHorta(plantaState, props.horta.id);
   const { carregando, erro } = plantaState;
