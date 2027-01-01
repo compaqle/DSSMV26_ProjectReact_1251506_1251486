@@ -3,7 +3,6 @@ import {
   ActivityIndicator,
   FlatList,
   KeyboardAvoidingView,
-  Pressable,
   StyleSheet,
   Text,
   View,
@@ -15,13 +14,18 @@ import {
   pesquisarEspecies,
   selecionarEspecie,
 } from '../actions';
-import { CabecalhoEcra, CampoTexto, ErroBox, EspecieCard } from '../components';
+import {
+  BotaoAcao,
+  CabecalhoEcra,
+  CampoTexto,
+  ErroBox,
+  EspecieCard,
+} from '../components';
 import { useStore } from '../flux';
 import { getNomeEspecie, getStores } from '../stores';
 
 const COR_FUNDO = '#000000';
 const COR_TEXTO = '#FFFFFF';
-const COR_VERDE = '#2E7D32';
 
 function chaveEspecie(especie) {
   return String(especie.pid);
@@ -42,10 +46,6 @@ export function CriarPlantaScreen(props) {
     limparFormularioPlanta();
     limparPesquisaEspecies();
   }, []);
-
-  function alterarNome(texto) {
-    setNome(texto);
-  }
 
   function alterarTermoPesquisa(texto) {
     setTermoPesquisa(texto);
@@ -101,7 +101,13 @@ export function CriarPlantaScreen(props) {
   }
 
   function renderEspecie(info) {
-    return <EspecieCard especie={info.item} onPress={escolherEspecie} />;
+    return (
+      <EspecieCard
+        especie={info.item}
+        nome={getNomeEspecie(info.item)}
+        onPress={escolherEspecie}
+      />
+    );
   }
 
   function renderVazio() {
@@ -143,22 +149,6 @@ export function CriarPlantaScreen(props) {
     blocoErro = <ErroBox mensagem={mensagemErro} />;
   }
 
-  let conteudoBotaoProcurar = (
-    <Text style={styles.textoBotaoProcurar}>Procurar</Text>
-  );
-  if (especieState.carregando) {
-    conteudoBotaoProcurar = (
-      <ActivityIndicator size="small" color={COR_TEXTO} />
-    );
-  }
-
-  let conteudoBotao = (
-    <Text style={styles.textoBotaoGuardar}>Guardar planta</Text>
-  );
-  if (aCriar) {
-    conteudoBotao = <ActivityIndicator size="small" color={COR_TEXTO} />;
-  }
-
   return (
     <KeyboardAvoidingView style={styles.container}>
       <FlatList
@@ -184,7 +174,7 @@ export function CriarPlantaScreen(props) {
             <CampoTexto
               label="Nome da planta *"
               valor={nome}
-              onChangeText={alterarNome}
+              onChangeText={setNome}
               placeholder="Ex.: Tomate Cherry"
               editable={!aCriar}
             />
@@ -197,24 +187,23 @@ export function CriarPlantaScreen(props) {
               editable={!aCriar}
             />
 
-            <Pressable
+            <BotaoAcao
+              titulo="Procurar"
               onPress={procurar}
-              disabled={aCriar || especieState.carregando}
-              accessibilityRole="button"
-              style={styles.botaoProcurar}>
-              {conteudoBotaoProcurar}
-            </Pressable>
+              desativado={aCriar}
+              carregando={especieState.carregando}
+              estilo={styles.botaoProcurar}
+            />
           </View>
         }
         ListEmptyComponent={renderVazio}
         ListFooterComponent={
-          <Pressable
+          <BotaoAcao
+            titulo="Guardar planta"
             onPress={guardarPlanta}
-            disabled={aCriar}
-            accessibilityRole="button"
-            style={styles.botaoGuardar}>
-            {conteudoBotao}
-          </Pressable>
+            carregando={aCriar}
+            estilo={styles.botaoGuardar}
+          />
         }
       />
     </KeyboardAvoidingView>
@@ -236,19 +225,8 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   botaoProcurar: {
-    backgroundColor: COR_VERDE,
-    paddingVertical: 12,
-    paddingHorizontal: 18,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
     alignSelf: 'flex-start',
     marginBottom: 12,
-  },
-  textoBotaoProcurar: {
-    color: COR_TEXTO,
-    fontSize: 15,
-    fontWeight: '600',
   },
   estadoCentro: {
     alignItems: 'center',
@@ -261,16 +239,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   botaoGuardar: {
-    backgroundColor: COR_VERDE,
     paddingVertical: 14,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
     marginTop: 16,
-  },
-  textoBotaoGuardar: {
-    color: COR_TEXTO,
-    fontSize: 16,
-    fontWeight: '600',
   },
 });

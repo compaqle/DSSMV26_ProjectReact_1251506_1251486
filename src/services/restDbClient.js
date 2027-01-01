@@ -73,10 +73,8 @@ async function restDbRequest(path, options) {
 
     return JSON.parse(text);
   } catch (error) {
-    if (error !== null && error !== undefined) {
-      if (error.name === 'AbortError') {
-        throw new Error('Tempo limite excedido ao comunicar com o RestDB.');
-      }
+    if (error !== null && error !== undefined && error.name === 'AbortError') {
+      throw new Error('Tempo limite excedido ao comunicar com o RestDB.');
     }
     throw error;
   } finally {

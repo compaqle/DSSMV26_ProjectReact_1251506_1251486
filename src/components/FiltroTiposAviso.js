@@ -8,22 +8,7 @@ const COR_TEXTO_ATIVO = '#FFFFFF';
 const COR_TEXTO_INATIVO = '#CCCCCC';
 
 export function FiltroTiposAviso(props) {
-  let opcoes = [];
-  if (Array.isArray(props.opcoes)) {
-    opcoes = props.opcoes;
-  }
-
-  let tiposSelecionados = [];
-  if (Array.isArray(props.tiposSelecionados)) {
-    tiposSelecionados = props.tiposSelecionados;
-  }
-
-  let totalAvisos = 0;
-  if (typeof props.totalAvisos === 'number') {
-    totalAvisos = props.totalAvisos;
-  }
-
-  const todosAtivo = tiposSelecionados.length === 0;
+  const todosAtivo = props.tiposSelecionados.length === 0;
 
   let estiloChipTodos = [styles.chip, styles.chipInativo];
   let estiloTextoTodos = [styles.textoChip, styles.textoInativo];
@@ -38,14 +23,8 @@ export function FiltroTiposAviso(props) {
     estiloTextoTodos = [styles.textoChip, styles.textoAtivo];
   }
 
-  function aoPremirTodos() {
-    if (typeof props.onLimparFiltros === 'function') {
-      props.onLimparFiltros();
-    }
-  }
-
-  const chipsTipo = opcoes.map(function criarChip(opcao) {
-    const ativo = tiposSelecionados.includes(opcao.tipo);
+  const chipsTipo = props.opcoes.map(function criarChip(opcao) {
+    const ativo = props.tiposSelecionados.includes(opcao.tipo);
 
     let estiloChip = [
       styles.chip,
@@ -64,15 +43,8 @@ export function FiltroTiposAviso(props) {
       estiloTexto = [styles.textoChip, styles.textoAtivo];
     }
 
-    let quantidade = 0;
-    if (typeof opcao.quantidade === 'number') {
-      quantidade = opcao.quantidade;
-    }
-
     function aoPremirTipo() {
-      if (typeof props.onAlternarTipo === 'function') {
-        props.onAlternarTipo(opcao.tipo);
-      }
+      props.onAlternarTipo(opcao.tipo);
     }
 
     return (
@@ -81,9 +53,10 @@ export function FiltroTiposAviso(props) {
         onPress={aoPremirTipo}
         accessibilityRole="button"
         accessibilityState={{ selected: ativo }}
-        style={estiloChip}
-      >
-        <Text style={estiloTexto}>{`${opcao.etiqueta} (${quantidade})`}</Text>
+        style={estiloChip}>
+        <Text style={estiloTexto}>
+          {opcao.etiqueta} ({opcao.quantidade})
+        </Text>
       </Pressable>
     );
   });
@@ -93,23 +66,19 @@ export function FiltroTiposAviso(props) {
       <ScrollView
         horizontal={true}
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.lista}
-      >
+        contentContainerStyle={styles.lista}>
         <Pressable
-          onPress={aoPremirTodos}
+          onPress={props.onLimparFiltros}
           accessibilityRole="button"
           accessibilityState={{ selected: todosAtivo }}
-          style={estiloChipTodos}
-        >
-          <Text style={estiloTextoTodos}>{`Todos (${totalAvisos})`}</Text>
+          style={estiloChipTodos}>
+          <Text style={estiloTextoTodos}>Todos ({props.totalAvisos})</Text>
         </Pressable>
         {chipsTipo}
       </ScrollView>
     </View>
   );
 }
-
-export default FiltroTiposAviso;
 
 const styles = StyleSheet.create({
   wrapper: {

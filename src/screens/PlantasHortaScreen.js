@@ -23,7 +23,8 @@ const COR_VERDE = '#2E7D32';
 export function PlantasHortaScreen(props) {
   const plantaState = useStore(getStores().planta);
   const plantas = getPlantasDaHorta(plantaState, props.horta.id);
-  const { carregando, erro } = plantaState;
+  const carregando = plantaState.carregando;
+  const erro = plantaState.erro;
 
   useEffect(
     function carregarAoAbrir() {
@@ -40,18 +41,6 @@ export function PlantasHortaScreen(props) {
     },
     [props.horta.id],
   );
-
-  function fecharHorta() {
-    if (props.onVoltar !== null && props.onVoltar !== undefined) {
-      props.onVoltar();
-    }
-  }
-
-  function abrirCriarPlanta() {
-    if (props.onCriarPlanta !== null && props.onCriarPlanta !== undefined) {
-      props.onCriarPlanta();
-    }
-  }
 
   function recarregarPlantas() {
     carregarPlantas(props.horta.id);
@@ -128,14 +117,14 @@ export function PlantasHortaScreen(props) {
   }
 
   const acoesCabecalho = (
-    <BotaoAcao titulo="+ Nova planta" onPress={abrirCriarPlanta} />
+    <BotaoAcao titulo="+ Nova planta" onPress={props.onCriarPlanta} />
   );
 
   return (
     <View style={styles.container}>
       <CabecalhoEcra
         titulo="Plantas da Horta"
-        onVoltar={fecharHorta}
+        onVoltar={props.onVoltar}
         acoes={acoesCabecalho}
       />
 

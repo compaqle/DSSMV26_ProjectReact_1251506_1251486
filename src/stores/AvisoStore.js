@@ -67,7 +67,7 @@ export function criarAviso(params) {
     nomeHorta: 'Horta Sul',
     nomePlanta: 'Manjericão',
     tipo: 'TEMPERATURA_BAIXA',
-    mensagem: 'Temperatura prevista abaixo do mínimo (10°C).',
+    mensagem: 'Frio previsto (6.4 °C, Mín: 10 °C).',
     dataHora: 1735516800000,
   }
   */

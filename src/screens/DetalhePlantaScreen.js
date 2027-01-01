@@ -38,8 +38,10 @@ export function DetalhePlantaScreen(props) {
   const planta = props.planta;
   const pid = planta.pid;
   const cuidados = getCuidadosPorPid(especieState, pid);
-  const { carregandoDetalhe, erroDetalhe } = especieState;
-  const { aRemover, erroRemover } = plantaState;
+  const carregandoDetalhe = especieState.carregandoDetalhe;
+  const erroDetalhe = especieState.erroDetalhe;
+  const aRemover = plantaState.aRemover;
+  const erroRemover = plantaState.erroRemover;
 
   useEffect(
     function carregarAoAbrir() {
@@ -69,10 +71,8 @@ export function DetalhePlantaScreen(props) {
 
   async function executarRemocao() {
     const sucesso = await removerPlanta(planta.id);
-    if (sucesso) {
-      if (typeof props.onApagada === 'function') {
-        props.onApagada();
-      }
+    if (sucesso && typeof props.onApagada === 'function') {
+      props.onApagada();
     }
   }
 

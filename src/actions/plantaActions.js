@@ -7,17 +7,34 @@ import {
   updatePlanta,
 } from '../services';
 
+function extrairMensagemErro(erroRecebido) {
+  if (
+    erroRecebido !== null &&
+    erroRecebido !== undefined &&
+    typeof erroRecebido.message === 'string' &&
+    erroRecebido.message !== ''
+  ) {
+    return erroRecebido.message;
+  }
+
+  return null;
+}
+
 function mensagemDeErro(erroRecebido, mensagemPorOmissao) {
-  if (erroRecebido !== null && erroRecebido !== undefined) {
-    if (
-      typeof erroRecebido.message === 'string' &&
-      erroRecebido.message !== ''
-    ) {
-      return erroRecebido.message;
-    }
+  const mensagem = extrairMensagemErro(erroRecebido);
+  if (mensagem !== null) {
+    return mensagem;
   }
 
   return mensagemPorOmissao;
+}
+
+function obterDiarioAtual(planta) {
+  if (Array.isArray(planta.diario)) {
+    return planta.diario;
+  }
+
+  return [];
 }
 
 export async function carregarPlantas(hortaId) {
@@ -35,7 +52,7 @@ export async function carregarPlantas(hortaId) {
   } catch (error) {
     AppDispatcher.dispatch({
       type: ActionTypes.PLANTA_ERRO,
-      erro: mensagemDeErro(error, 'Erro ao carregar as plantas.'),
+      erro: extrairMensagemErro(error),
     });
   }
 }
@@ -55,7 +72,7 @@ export async function adicionarPlanta(dadosPlanta) {
   } catch (error) {
     AppDispatcher.dispatch({
       type: ActionTypes.PLANTA_CRIAR_ERRO,
-      erro: mensagemDeErro(error, 'Erro ao criar a planta.'),
+      erro: extrairMensagemErro(error),
     });
     return false;
   }
@@ -83,7 +100,7 @@ export async function removerPlanta(plantaId) {
   } catch (error) {
     AppDispatcher.dispatch({
       type: ActionTypes.PLANTA_REMOVER_ERRO,
-      erro: mensagemDeErro(error, 'Não foi possível apagar a planta.'),
+      erro: extrairMensagemErro(error),
     });
     return false;
   }
@@ -112,8 +129,15 @@ export async function capturarFotoDiario() {
 }
 
 export async function adicionarRegistoDiario(planta, texto, fotoBase64) {
-  let textoLimpo = (texto || '').trim();
-  const fotoLimpa = fotoBase64 || '';
+  let textoLimpo = '';
+  if (typeof texto === 'string') {
+    textoLimpo = texto.trim();
+  }
+
+  let fotoLimpa = '';
+  if (typeof fotoBase64 === 'string') {
+    fotoLimpa = fotoBase64;
+  }
 
   if (textoLimpo === '' && fotoLimpa !== '') {
     textoLimpo = 'Foto adicionada';
@@ -124,7 +148,7 @@ export async function adicionarRegistoDiario(planta, texto, fotoBase64) {
   });
 
   try {
-    const diarioAtual = Array.isArray(planta.diario) ? planta.diario : [];
+    const diarioAtual = obterDiarioAtual(planta);
     const novoRegisto = {
       texto: textoLimpo,
       dataHora: Date.now(),
@@ -159,7 +183,7 @@ export async function removerRegistoDiario(planta, registoParaApagar) {
   });
 
   try {
-    const diarioAtual = Array.isArray(planta.diario) ? planta.diario : [];
+    const diarioAtual = obterDiarioAtual(planta);
     const novoDiario = [];
     let jaRemoveu = false;
 

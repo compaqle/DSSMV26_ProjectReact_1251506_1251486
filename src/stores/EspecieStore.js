@@ -109,14 +109,6 @@ function especieReducer(state = initialState, action) {
   }
 }
 
-export function getEspecies(state) {
-  return state.especies;
-}
-
-export function getEspecieEscolhida(state) {
-  return state.especieEscolhida;
-}
-
 export function getCuidadosPorPid(state, pid) {
   if (typeof pid !== 'string') {
     return null;
@@ -143,15 +135,14 @@ function numeroOuNulo(valor) {
 }
 
 function textoOuVazio(valor) {
-  if (valor === null || valor === undefined) {
+  if (typeof valor !== 'string') {
     return '';
   }
 
-  const texto = valor.trim();
-  return texto;
+  return valor.trim();
 }
 
-export function criarEspecie(params) {
+function criarEspecie(params) {
   const pid = params.pid.trim();
 
   let nomeCientifico = pid;
@@ -178,7 +169,7 @@ export function getNomeEspecie(especie) {
   return especie.nomeCientifico;
 }
 
-export function criarCuidadosEspecie(params) {
+function criarCuidadosEspecie(params) {
   let dados = params;
   if (dados === null || dados === undefined) {
     dados = {};

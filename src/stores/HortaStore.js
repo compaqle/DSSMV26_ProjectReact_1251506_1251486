@@ -43,10 +43,11 @@ function hortaReducer(state = initialState, action) {
       }
 
       let hortaSelecionadaId = null;
-      if (state.hortaSelecionadaId !== null) {
-        if (existeHorta(hortas, state.hortaSelecionadaId)) {
-          hortaSelecionadaId = state.hortaSelecionadaId;
-        }
+      if (
+        state.hortaSelecionadaId !== null &&
+        existeHorta(hortas, state.hortaSelecionadaId)
+      ) {
+        hortaSelecionadaId = state.hortaSelecionadaId;
       }
 
       return {
@@ -73,10 +74,12 @@ function hortaReducer(state = initialState, action) {
       const novaHorta = action.horta;
       let hortas = state.hortas;
 
-      if (novaHorta !== null && novaHorta !== undefined) {
-        if (!existeHorta(state.hortas, novaHorta.id)) {
-          hortas = [...state.hortas, novaHorta];
-        }
+      if (
+        novaHorta !== null &&
+        novaHorta !== undefined &&
+        !existeHorta(state.hortas, novaHorta.id)
+      ) {
+        hortas = [...state.hortas, novaHorta];
       }
 
       return {

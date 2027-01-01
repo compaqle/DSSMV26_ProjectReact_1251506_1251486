@@ -1,4 +1,3 @@
-
 export class FluxStore {
   constructor(dispatcher, reducer, initialState) {
     this.dispatcher = dispatcher;

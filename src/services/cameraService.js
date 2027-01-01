@@ -1,4 +1,4 @@
-import { PermissionsAndroid, Platform } from 'react-native';
+import { PermissionsAndroid } from 'react-native';
 import { launchCamera } from 'react-native-image-picker';
 
 const ERRO_PERMISSAO = 'Permissão da câmara recusada.';
@@ -6,10 +6,6 @@ const ERRO_INDISPONIVEL = 'A câmara não está disponível neste dispositivo.';
 const ERRO_GENERICO = 'Não foi possível tirar a fotografia.';
 
 export async function pedirPermissaoCamera() {
-  if (Platform.OS !== 'android') {
-    return true;
-  }
-
   const resultado = await PermissionsAndroid.request(
     PermissionsAndroid.PERMISSIONS.CAMERA,
     {
@@ -54,10 +50,21 @@ export async function tirarFoto() {
     if (resposta.errorCode === 'camera_unavailable') {
       throw new Error(ERRO_INDISPONIVEL);
     }
-    throw new Error(resposta.errorMessage || ERRO_GENERICO);
+    let mensagem = ERRO_GENERICO;
+    if (
+      typeof resposta.errorMessage === 'string' &&
+      resposta.errorMessage.trim() !== ''
+    ) {
+      mensagem = resposta.errorMessage;
+    }
+    throw new Error(mensagem);
   }
 
-  const primeiraFoto = resposta.assets && resposta.assets[0];
+  if (!Array.isArray(resposta.assets) || resposta.assets.length === 0) {
+    throw new Error(ERRO_GENERICO);
+  }
+
+  const primeiraFoto = resposta.assets[0];
   if (!primeiraFoto || !primeiraFoto.base64) {
     throw new Error(ERRO_GENERICO);
   }

@@ -50,16 +50,11 @@ const OPCOES_TIPO = [
 function construirOpcoesFiltro(avisos) {
   const contagens = contarAvisosPorTipo(avisos);
   return OPCOES_TIPO.map(function associarContagem(opcao) {
-    let quantidade = 0;
-    if (typeof contagens[opcao.tipo] === 'number') {
-      quantidade = contagens[opcao.tipo];
-    }
-
     return {
       tipo: opcao.tipo,
       etiqueta: opcao.etiqueta,
       cor: opcao.cor,
-      quantidade,
+      quantidade: contagens[opcao.tipo],
     };
   });
 }

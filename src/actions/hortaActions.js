@@ -2,13 +2,13 @@ import { ActionTypes, AppDispatcher } from '../flux';
 import { createHorta, fetchHortas, obterCoordenadas } from '../services';
 
 function extrairMensagemErro(erroRecebido) {
-  if (erroRecebido !== null && erroRecebido !== undefined) {
-    if (
-      typeof erroRecebido.message === 'string' &&
-      erroRecebido.message !== ''
-    ) {
-      return erroRecebido.message;
-    }
+  if (
+    erroRecebido !== null &&
+    erroRecebido !== undefined &&
+    typeof erroRecebido.message === 'string' &&
+    erroRecebido.message !== ''
+  ) {
+    return erroRecebido.message;
   }
 
   return null;

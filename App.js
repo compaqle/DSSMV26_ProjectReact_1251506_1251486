@@ -115,10 +115,6 @@ function AppContent() {
     setEcra(ECRAS.CRIAR_PLANTA);
   }
 
-  function voltarAPlantas() {
-    setEcra(ECRAS.PLANTAS);
-  }
-
   function abrirDetalhePlanta() {
     setEcra(ECRAS.DETALHE_PLANTA);
   }
@@ -148,15 +144,6 @@ function AppContent() {
     conteudo = (
       <CriarHortaScreen onCancelar={voltarAtras} onConcluir={voltarAtras} />
     );
-  } else if (ecra === ECRAS.PLANTAS && hortaSelecionada !== null) {
-    conteudo = (
-      <PlantasHortaScreen
-        horta={hortaSelecionada}
-        onCriarPlanta={abrirCriarPlanta}
-        onAbrirPlanta={abrirDetalhePlanta}
-        onVoltar={voltarAtras}
-      />
-    );
   } else if (ecra === ECRAS.DIARIO_PLANTA && plantaSelecionada !== null) {
     conteudo = (
       <DiarioPlantaScreen
@@ -173,7 +160,12 @@ function AppContent() {
         onAbrirDiario={abrirDiarioPlanta}
       />
     );
-  } else if (ecra === ECRAS.DETALHE_PLANTA && hortaSelecionada !== null) {
+  } else if (
+    (ecra === ECRAS.PLANTAS ||
+      ecra === ECRAS.DETALHE_PLANTA ||
+      ecra === ECRAS.DIARIO_PLANTA) &&
+    hortaSelecionada !== null
+  ) {
     conteudo = (
       <PlantasHortaScreen
         horta={hortaSelecionada}
@@ -186,8 +178,8 @@ function AppContent() {
     conteudo = (
       <CriarPlantaScreen
         horta={hortaSelecionada}
-        onCancelar={voltarAPlantas}
-        onConcluir={voltarAPlantas}
+        onCancelar={abrirPlantas}
+        onConcluir={abrirPlantas}
       />
     );
   } else {

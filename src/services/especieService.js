@@ -46,12 +46,10 @@ async function pedidoHttp(metodo, caminho, corpo, headersExtra) {
       throw new Error('Resposta inválida do OpenPlantbook.');
     }
   } catch (error) {
-    if (error !== null && error !== undefined) {
-      if (error.name === 'AbortError') {
-        throw new Error(
-          'Tempo limite excedido ao comunicar com o OpenPlantbook.',
-        );
-      }
+    if (error !== null && error !== undefined && error.name === 'AbortError') {
+      throw new Error(
+        'Tempo limite excedido ao comunicar com o OpenPlantbook.',
+      );
     }
     throw error;
   } finally {
@@ -131,13 +129,15 @@ function mapearResposta(resposta) {
     return [];
   }
 
-  return resposta.results
-    .map(function mapear(item) {
-      return criarEspecieDeResultado(item);
-    })
-    .filter(function temEspecie(especie) {
-      return especie !== null;
-    });
+  const especies = [];
+  for (let i = 0; i < resposta.results.length; i += 1) {
+    const especie = criarEspecieDeResultado(resposta.results[i]);
+    if (especie !== null) {
+      especies.push(especie);
+    }
+  }
+
+  return especies;
 }
 
 export async function fetchEspecies(termo) {

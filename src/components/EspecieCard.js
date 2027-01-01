@@ -1,6 +1,5 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { getNomeEspecie } from '../stores';
 
 const COR_VERDE = '#2E7D32';
 const COR_TEXTO = '#FFFFFF';
@@ -16,7 +15,7 @@ export function EspecieCard(props) {
       accessibilityRole="button"
       style={styles.cartao}>
       <View style={styles.linhaTitulo}>
-        <Text style={styles.nome}>{getNomeEspecie(props.especie)}</Text>
+        <Text style={styles.nome}>{props.nome}</Text>
         <Text style={styles.escolher}>Escolher ›</Text>
       </View>
     </Pressable>

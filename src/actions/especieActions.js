@@ -1,17 +1,17 @@
 import { ActionTypes, AppDispatcher } from '../flux';
 import { fetchDetalheEspecie, fetchEspecies } from '../services';
 
-function mensagemDeErro(erroRecebido, mensagemPorOmissao) {
-  if (erroRecebido !== null && erroRecebido !== undefined) {
-    if (
-      typeof erroRecebido.message === 'string' &&
-      erroRecebido.message !== ''
-    ) {
-      return erroRecebido.message;
-    }
+function extrairMensagemErro(erroRecebido) {
+  if (
+    erroRecebido !== null &&
+    erroRecebido !== undefined &&
+    typeof erroRecebido.message === 'string' &&
+    erroRecebido.message !== ''
+  ) {
+    return erroRecebido.message;
   }
 
-  return mensagemPorOmissao;
+  return null;
 }
 
 export async function pesquisarEspecies(termo) {
@@ -28,7 +28,7 @@ export async function pesquisarEspecies(termo) {
   } catch (error) {
     AppDispatcher.dispatch({
       type: ActionTypes.ESPECIE_PESQUISAR_ERRO,
-      erro: mensagemDeErro(error, 'Erro ao pesquisar as espécies.'),
+      erro: extrairMensagemErro(error),
     });
   }
 }
@@ -60,10 +60,7 @@ export async function carregarDetalheEspecie(pid) {
   } catch (error) {
     AppDispatcher.dispatch({
       type: ActionTypes.ESPECIE_DETALHE_ERRO,
-      erro: mensagemDeErro(
-        error,
-        'Não foi possível carregar os detalhes da espécie.',
-      ),
+      erro: extrairMensagemErro(error),
     });
   }
 }

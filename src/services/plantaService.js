@@ -30,6 +30,14 @@ function toTextOrNull(value) {
   return texto;
 }
 
+function toTextOrEmpty(value) {
+  if (typeof value !== 'string') {
+    return '';
+  }
+
+  return value.trim();
+}
+
 function toIdOuNulo(dto) {
   if (dto._id !== null && dto._id !== undefined) {
     return dto._id;
@@ -45,8 +53,11 @@ function mapRegistoDiarioFromDto(dto) {
     return null;
   }
 
-  const texto = (dto.texto || '').trim();
-  const fotoBase64 = dto.fotoBase64 || '';
+  const texto = toTextOrEmpty(dto.texto);
+  let fotoBase64 = '';
+  if (typeof dto.fotoBase64 === 'string') {
+    fotoBase64 = dto.fotoBase64;
+  }
 
   if (texto === '' && fotoBase64 === '') {
     return null;
@@ -61,10 +72,15 @@ function mapRegistoDiarioFromDto(dto) {
 }
 
 function mapRegistoDiarioToDto(registo) {
+  let fotoBase64 = '';
+  if (typeof registo.fotoBase64 === 'string') {
+    fotoBase64 = registo.fotoBase64;
+  }
+
   return {
-    texto: (registo.texto || '').trim(),
+    texto: toTextOrEmpty(registo.texto),
     dataHora: toNumberOuZero(registo.dataHora),
-    fotoBase64: registo.fotoBase64 || '',
+    fotoBase64,
   };
 }
 
@@ -79,15 +95,14 @@ export function mapPlantaFromDto(dto) {
     especie = 'Espécie desconhecida';
   }
 
-  let diario = [];
+  const diario = [];
   if (Array.isArray(dto.diario)) {
-    diario = dto.diario
-      .map(function mapearRegisto(item) {
-        return mapRegistoDiarioFromDto(item);
-      })
-      .filter(function registoValido(item) {
-        return item !== null;
-      });
+    for (let i = 0; i < dto.diario.length; i += 1) {
+      const registo = mapRegistoDiarioFromDto(dto.diario[i]);
+      if (registo !== null) {
+        diario.push(registo);
+      }
+    }
   }
 
   return {
@@ -102,15 +117,14 @@ export function mapPlantaFromDto(dto) {
 }
 
 export function mapPlantaToDto(planta) {
-  let diario = [];
+  const diario = [];
   if (Array.isArray(planta.diario)) {
-    diario = planta.diario
-      .filter(function registoExistente(item) {
-        return item !== null && item !== undefined && typeof item === 'object';
-      })
-      .map(function mapearRegisto(item) {
-        return mapRegistoDiarioToDto(item);
-      });
+    for (let i = 0; i < planta.diario.length; i += 1) {
+      const item = planta.diario[i];
+      if (item !== null && item !== undefined && typeof item === 'object') {
+        diario.push(mapRegistoDiarioToDto(item));
+      }
+    }
   }
 
   const dto = {
@@ -153,17 +167,15 @@ export async function fetchPlantas(hortaId) {
       diario: [
         {
           id: 'reg-1',
-          data: 1735500000000,
-          nota: 'Folhas novas a crescer',
-          fotoBase64: null,
+          texto: 'Folhas novas a crescer',
+          dataHora: 1735500000000,
+          fotoBase64: '',
         },
       ],
     },
   ]
   */
-  return data.map(function mapear(dto) {
-    return mapPlantaFromDto(dto);
-  });
+  return data.map(mapPlantaFromDto);
 }
 
 export async function createPlanta(params) {
@@ -178,15 +190,24 @@ export async function createPlanta(params) {
 }
 
 export async function updatePlanta(planta) {
-  if (!planta || !planta.id) {
+  if (
+    planta === null ||
+    planta === undefined ||
+    planta.id === null ||
+    planta.id === undefined
+  ) {
     throw new Error('Identificador da planta em falta.');
   }
 
   const idLimpo = String(planta.id).trim();
+  if (idLimpo === '') {
+    throw new Error('Identificador da planta em falta.');
+  }
+
   const dto = mapPlantaToDto(planta);
   const updated = await restDbPut(`/planta/${encodeURIComponent(idLimpo)}`, dto);
 
-  if (updated && typeof updated === 'object') {
+  if (updated !== null && typeof updated === 'object') {
     return mapPlantaFromDto(updated);
   }
 

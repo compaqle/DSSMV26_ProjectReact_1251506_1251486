@@ -10,7 +10,6 @@ export * from './EspecieStore';
 export * from './MeteorologiaStore';
 export * from './AvisoStore';
 
-
 let stores = null;
 
 export function iniciarStores() {

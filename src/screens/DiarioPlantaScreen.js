@@ -31,6 +31,14 @@ const COR_PERIGO = '#B71C1C';
 const COR_TEXTO = '#FFFFFF';
 const COR_PLACEHOLDER = '#C8E6C9';
 
+function chaveRegisto(registo) {
+  if (registo.id !== null && registo.id !== undefined) {
+    return String(registo.id);
+  }
+
+  return `${registo.dataHora}-${registo.texto}`;
+}
+
 export function DiarioPlantaScreen(props) {
   const plantaState = useStore(getStores().planta);
   const planta = props.planta;
@@ -39,7 +47,8 @@ export function DiarioPlantaScreen(props) {
   const [fotoBase64, setFotoBase64] = useState('');
   const [erroValidacao, setErroValidacao] = useState(null);
 
-  const { aAtualizarDiario, erroRegisto } = plantaState;
+  const aAtualizarDiario = plantaState.aAtualizarDiario;
+  const erroRegisto = plantaState.erroRegisto;
 
   useEffect(function limparAoAbrir() {
     limparErroRegisto();
@@ -131,10 +140,10 @@ export function DiarioPlantaScreen(props) {
       </Text>
     );
   } else {
-    blocoLista = registos.map(function renderizarRegisto(registo, index) {
+    blocoLista = registos.map(function renderizarRegisto(registo) {
       return (
         <RegistoDiarioCard
-          key={`${registo.dataHora}-${index}`}
+          key={chaveRegisto(registo)}
           registo={registo}
           desativado={aAtualizarDiario}
           onApagar={function aoApagar() {
