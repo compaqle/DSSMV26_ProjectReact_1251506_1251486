@@ -1,6 +1,7 @@
 import { ActionTypes, AppDispatcher, FluxStore } from '../flux';
 import {
   obterHumidadeSoloMaximaPrevista,
+  obterHumidadeSoloMinimaPrevista,
   obterTemperaturaMaximaPrevista,
   obterTemperaturaMinimaPrevista,
 } from './MeteorologiaStore';
@@ -154,6 +155,23 @@ export function gerarAvisosPlanta(planta, horta, cuidados, previsoes, agora) {
       contexto,
       registoHumido,
       TiposAviso.HUMIDADE_SOLO_ALTA,
+      msg,
+    );
+  }
+
+  const registoSeco = obterHumidadeSoloMinimaPrevista(previsoes, agora);
+  if (
+    registoSeco !== null &&
+    typeof cuidados.minSoilMoist === 'number' &&
+    registoSeco.humidadeSolo < cuidados.minSoilMoist
+  ) {
+    const hum = registoSeco.humidadeSolo.toFixed(1);
+    const msg = `Solo seco previsto (${hum} %, Mín: ${cuidados.minSoilMoist} %).`;
+    avisos = adicionarAviso(
+      avisos,
+      contexto,
+      registoSeco,
+      TiposAviso.HUMIDADE_SOLO_BAIXA,
       msg,
     );
   }

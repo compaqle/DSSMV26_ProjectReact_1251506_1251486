@@ -7,7 +7,7 @@ const COR_SECUNDARIA = '#CCCCCC';
 const COR_FRIO = '#1565C0';
 const COR_CALOR = '#D84315';
 const COR_HUMIDADE_ALTA = '#00695C';
-const COR_REGA = '#2E7D32';
+const COR_HUMIDADE_BAIXA = '#A65E00';
 const COR_PADRAO = '#424242';
 
 function doisDigitos(numero) {
@@ -38,7 +38,7 @@ function infoDoTipo(tipo) {
     return { etiqueta: 'Excesso de humidade', cor: COR_HUMIDADE_ALTA };
   }
   if (tipo === 'HUMIDADE_SOLO_BAIXA') {
-    return { etiqueta: 'Rega prevista', cor: COR_REGA };
+    return { etiqueta: 'Baixa humidade', cor: COR_HUMIDADE_BAIXA };
   }
   return { etiqueta: 'Aviso meteorológico', cor: COR_PADRAO };
 }

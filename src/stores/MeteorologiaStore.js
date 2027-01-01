@@ -131,6 +131,16 @@ export function obterHumidadeSoloMaximaPrevista(previsoes, agora) {
   );
 }
 
+export function obterHumidadeSoloMinimaPrevista(previsoes, agora) {
+  return procurarExtremo(
+    previsoes,
+    agora,
+    function menorHumidade(candidato, atual) {
+      return candidato.humidadeSolo < atual.humidadeSolo;
+    },
+  );
+}
+
 export function criarMeteorologia(params) {
   return {
     temperatura: params.temperatura,
