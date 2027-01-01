@@ -22,4 +22,8 @@ export {
   pesquisarEspecies,
   selecionarEspecie,
 } from './especieActions';
-export { carregarAvisosMeteorologicos } from './avisoActions';
+export {
+  alternarFiltroTipoAviso,
+  carregarAvisosMeteorologicos,
+  limparFiltrosAviso,
+} from './avisoActions';

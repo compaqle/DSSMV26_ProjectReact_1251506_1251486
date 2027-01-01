@@ -15,11 +15,25 @@ export const TiposAviso = Object.freeze({
 
 const initialState = {
   avisos: [],
+  tiposSelecionados: [],
   carregando: false,
   erro: null,
   ultimaAtualizacao: null,
   hortasSemCoordenadas: 0,
 };
+
+function tipoAvisoValido(tipo) {
+  if (typeof tipo !== 'string') {
+    return false;
+  }
+
+  return (
+    tipo === TiposAviso.TEMPERATURA_BAIXA ||
+    tipo === TiposAviso.TEMPERATURA_ALTA ||
+    tipo === TiposAviso.HUMIDADE_SOLO_ALTA ||
+    tipo === TiposAviso.HUMIDADE_SOLO_BAIXA
+  );
+}
 
 function mensagemDeErro(erroRecebido, mensagemPorOmissao) {
   if (typeof erroRecebido === 'string' && erroRecebido !== '') {
@@ -249,9 +263,83 @@ function avisoReducer(state = initialState, action) {
           'Não foi possível verificar os avisos meteorológicos.',
         ),
       };
+    case ActionTypes.AVISO_ALTERNAR_FILTRO_TIPO: {
+      if (!tipoAvisoValido(action.tipo)) {
+        return state;
+      }
+
+      const jaSelecionado = state.tiposSelecionados.includes(action.tipo);
+      if (jaSelecionado) {
+        const restantes = state.tiposSelecionados.filter(
+          function manterOutroTipo(item) {
+            return item !== action.tipo;
+          },
+        );
+        return {
+          ...state,
+          tiposSelecionados: restantes,
+        };
+      }
+
+      return {
+        ...state,
+        tiposSelecionados: [...state.tiposSelecionados, action.tipo],
+      };
+    }
+    case ActionTypes.AVISO_LIMPAR_FILTROS: {
+      if (state.tiposSelecionados.length === 0) {
+        return state;
+      }
+
+      return {
+        ...state,
+        tiposSelecionados: [],
+      };
+    }
     default:
       return state;
   }
+}
+
+export function getAvisosFiltrados(state) {
+  if (state === null || state === undefined || !Array.isArray(state.avisos)) {
+    return [];
+  }
+
+  const tiposSelecionados = state.tiposSelecionados;
+  if (!Array.isArray(tiposSelecionados) || tiposSelecionados.length === 0) {
+    return state.avisos;
+  }
+
+  return state.avisos.filter(function pertenceAosTipos(aviso) {
+    if (aviso === null || aviso === undefined) {
+      return false;
+    }
+
+    return tiposSelecionados.includes(aviso.tipo);
+  });
+}
+
+export function contarAvisosPorTipo(avisos) {
+  const contagens = {
+    [TiposAviso.TEMPERATURA_BAIXA]: 0,
+    [TiposAviso.TEMPERATURA_ALTA]: 0,
+    [TiposAviso.HUMIDADE_SOLO_ALTA]: 0,
+    [TiposAviso.HUMIDADE_SOLO_BAIXA]: 0,
+  };
+
+  if (!Array.isArray(avisos)) {
+    return contagens;
+  }
+
+  for (let i = 0; i < avisos.length; i += 1) {
+    const aviso = avisos[i];
+    if (aviso !== null && aviso !== undefined && tipoAvisoValido(aviso.tipo)) {
+      contagens[aviso.tipo] += 1;
+    }
+  }
+
+  return contagens;
 }
 
 export function criarAvisoStore() {

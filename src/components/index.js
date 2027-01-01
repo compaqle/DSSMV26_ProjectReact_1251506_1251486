@@ -6,6 +6,7 @@ export { CampoTexto } from './CampoTexto';
 export { CuidadosEspecieCard } from './CuidadosEspecieCard';
 export { ErroBox } from './ErroBox';
 export { EspecieCard } from './EspecieCard';
+export { FiltroTiposAviso } from './FiltroTiposAviso';
 export { HortaCard } from './HortaCard';
 export { PlantaCard } from './PlantaCard';
 export { RegistoDiarioCard } from './RegistoDiarioCard';

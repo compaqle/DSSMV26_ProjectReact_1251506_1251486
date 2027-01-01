@@ -7,15 +7,62 @@ import {
   Text,
   View,
 } from 'react-native';
-import { carregarAvisosMeteorologicos } from '../actions';
-import { AvisoCard, BotaoAcao, CabecalhoEcra, ErroBox } from '../components';
+import {
+  alternarFiltroTipoAviso,
+  carregarAvisosMeteorologicos,
+  limparFiltrosAviso,
+} from '../actions';
+import {
+  AvisoCard,
+  BotaoAcao,
+  CabecalhoEcra,
+  ErroBox,
+  FiltroTiposAviso,
+} from '../components';
 import { useStore } from '../flux';
-import { getStores } from '../stores';
+import {
+  TiposAviso,
+  contarAvisosPorTipo,
+  getAvisosFiltrados,
+  getStores,
+} from '../stores';
 
 const COR_FUNDO = '#000000';
 const COR_TEXTO = '#FFFFFF';
 const COR_NOTA_BG = '#1B1B1B';
 const COR_NOTA_TEXTO = '#CCCCCC';
+
+const OPCOES_TIPO = [
+  { tipo: TiposAviso.TEMPERATURA_BAIXA, etiqueta: 'Frio', cor: '#1565C0' },
+  { tipo: TiposAviso.TEMPERATURA_ALTA, etiqueta: 'Calor', cor: '#D84315' },
+  {
+    tipo: TiposAviso.HUMIDADE_SOLO_ALTA,
+    etiqueta: 'Excesso de humidade',
+    cor: '#00695C',
+  },
+  {
+    tipo: TiposAviso.HUMIDADE_SOLO_BAIXA,
+    etiqueta: 'Baixa humidade',
+    cor: '#A65E00',
+  },
+];
+
+function construirOpcoesFiltro(avisos) {
+  const contagens = contarAvisosPorTipo(avisos);
+  return OPCOES_TIPO.map(function associarContagem(opcao) {
+    let quantidade = 0;
+    if (typeof contagens[opcao.tipo] === 'number') {
+      quantidade = contagens[opcao.tipo];
+    }
+
+    return {
+      tipo: opcao.tipo,
+      etiqueta: opcao.etiqueta,
+      cor: opcao.cor,
+      quantidade,
+    };
+  });
+}
 
 function chaveAviso(aviso) {
   return String(aviso.id);
@@ -30,10 +77,13 @@ function textoHortasSemCoordenadas(quantidade) {
 
 export function AvisosScreen(props) {
   const estado = useStore(getStores().aviso);
-  const avisos = estado.avisos;
+  const todosAvisos = estado.avisos;
+  const tiposSelecionados = estado.tiposSelecionados;
+  const avisos = getAvisosFiltrados(estado);
   const carregando = estado.carregando;
   const erro = estado.erro;
   const hortasSemCoordenadas = estado.hortasSemCoordenadas;
+  const opcoesFiltro = construirOpcoesFiltro(todosAvisos);
 
   useEffect(function carregarAoAbrir() {
     const estadoAtual = getStores().aviso.getState();
@@ -70,6 +120,21 @@ export function AvisosScreen(props) {
       return null;
     }
 
+    if (todosAvisos.length > 0 && tiposSelecionados.length > 0) {
+      return (
+        <View style={styles.estadoCentro}>
+          <Text style={styles.textoEstado}>
+            Sem avisos meteorológicos para os tipos selecionados.
+          </Text>
+          <BotaoAcao
+            titulo="Mostrar todos"
+            onPress={limparFiltrosAviso}
+            estilo={styles.botaoLimparFiltro}
+          />
+        </View>
+      );
+    }
+
     return (
       <View style={styles.estadoCentro}>
         <Text style={styles.textoEstado}>
@@ -104,6 +169,19 @@ export function AvisosScreen(props) {
     );
   }
 
+  let blocoFiltros = null;
+  if (erro === null && (!carregando || todosAvisos.length > 0)) {
+    blocoFiltros = (
+      <FiltroTiposAviso
+        opcoes={opcoesFiltro}
+        tiposSelecionados={tiposSelecionados}
+        totalAvisos={todosAvisos.length}
+        onAlternarTipo={alternarFiltroTipoAviso}
+        onLimparFiltros={limparFiltrosAviso}
+      />
+    );
+  }
+
   let estiloConteudoLista = styles.listaContent;
   if (avisos.length === 0) {
     estiloConteudoLista = styles.listaVaziaContent;
@@ -133,6 +211,7 @@ export function AvisosScreen(props) {
 
       {blocoErro}
       {blocoNotaGps}
+      {blocoFiltros}
 
       <FlatList
         data={avisos}
@@ -197,5 +276,8 @@ const styles = StyleSheet.create({
     fontSize: 15,
     marginTop: 12,
     textAlign: 'center',
+  },
+  botaoLimparFiltro: {
+    marginTop: 14,
   },
 });

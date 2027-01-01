@@ -183,3 +183,16 @@ export async function carregarAvisosMeteorologicos() {
     hortasSemCoordenadas,
   });
 }
+
+export function alternarFiltroTipoAviso(tipo) {
+  AppDispatcher.dispatch({
+    type: ActionTypes.AVISO_ALTERNAR_FILTRO_TIPO,
+    tipo,
+  });
+}
+
+export function limparFiltrosAviso() {
+  AppDispatcher.dispatch({
+    type: ActionTypes.AVISO_LIMPAR_FILTROS,
+  });
+}
