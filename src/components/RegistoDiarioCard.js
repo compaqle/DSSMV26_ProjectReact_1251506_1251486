@@ -1,11 +1,6 @@
 import React from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-
-const COR_CARTAO = '#141414';
-const COR_BORDA = '#2E7D32';
-const COR_DATA = '#A5D6A7';
-const COR_TEXTO = '#FFFFFF';
-const COR_PERIGO = '#B71C1C';
+import { CORES } from '../theme';
 
 function formatarDataHora(dataHora) {
   if (!dataHora) {
@@ -56,8 +51,8 @@ export function RegistoDiarioCard(props) {
 
 const styles = StyleSheet.create({
   cartao: {
-    backgroundColor: COR_CARTAO,
-    borderColor: COR_BORDA,
+    backgroundColor: CORES.CARTAO,
+    borderColor: CORES.BORDA,
     borderWidth: 1,
     borderRadius: 12,
     padding: 14,
@@ -70,23 +65,25 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   data: {
-    color: COR_DATA,
+    color: CORES.VERDE_TEXTO,
     fontSize: 13,
     fontWeight: '600',
   },
   botaoApagar: {
-    backgroundColor: COR_PERIGO,
+    backgroundColor: CORES.PERIGO_FUNDO,
+    borderWidth: 1,
+    borderColor: CORES.PERIGO_BORDA,
     paddingVertical: 6,
     paddingHorizontal: 10,
     borderRadius: 8,
   },
   textoApagar: {
-    color: COR_TEXTO,
+    color: CORES.PERIGO_TEXTO,
     fontSize: 12,
     fontWeight: '600',
   },
   texto: {
-    color: COR_TEXTO,
+    color: CORES.TEXTO,
     fontSize: 15,
     lineHeight: 21,
   },

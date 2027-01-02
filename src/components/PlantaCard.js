@@ -1,8 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-
-const COR_VERDE = '#2E7D32';
-const COR_TEXTO = '#FFFFFF';
+import { CORES } from '../theme';
 
 export function PlantaCard(props) {
   function abrirPlanta() {
@@ -27,7 +25,9 @@ export function PlantaCard(props) {
 
 const styles = StyleSheet.create({
   cartao: {
-    backgroundColor: COR_VERDE,
+    backgroundColor: CORES.CARTAO,
+    borderWidth: 1,
+    borderColor: CORES.BORDA,
     padding: 16,
     borderRadius: 12,
     marginBottom: 12,
@@ -39,20 +39,21 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   nome: {
-    color: COR_TEXTO,
+    color: CORES.TEXTO,
     fontSize: 17,
     fontWeight: '700',
     flexShrink: 1,
   },
   abrir: {
-    color: COR_TEXTO,
+    color: CORES.VERDE_TEXTO,
     fontSize: 14,
     fontWeight: '600',
     marginLeft: 12,
   },
   detalhe: {
-    color: COR_TEXTO,
-    fontSize: 14,
+    color: CORES.TEXTO_SECUNDARIO,
+    fontSize: 13,
+    lineHeight: 19,
     marginTop: 2,
   },
 });

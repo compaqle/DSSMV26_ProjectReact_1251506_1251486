@@ -1,5 +1,6 @@
 import React from 'react';
 import { StyleSheet } from 'react-native';
+import { CORES } from '../theme';
 import { BotaoAcao } from './BotaoAcao';
 
 export function BotaoVoltar(props) {
@@ -15,6 +16,9 @@ export function BotaoVoltar(props) {
 
 const styles = StyleSheet.create({
   botao: {
+    backgroundColor: CORES.BOTAO_SECUNDARIO,
+    borderWidth: 1,
+    borderColor: CORES.BORDA_CAMPO,
     paddingVertical: 10,
     paddingHorizontal: 14,
   },

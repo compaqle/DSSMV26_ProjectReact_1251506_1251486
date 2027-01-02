@@ -11,13 +11,11 @@ import { carregarHortas, selecionarHorta } from '../actions';
 import { BotaoAcao, CabecalhoEcra, ErroBox, HortaCard } from '../components';
 import { useStore } from '../flux';
 import { getStores } from '../stores';
+import { CORES } from '../theme';
 
 function chaveHorta(horta) {
   return String(horta.id);
 }
-
-const COR_FUNDO = '#000000';
-const COR_TEXTO = '#FFFFFF';
 
 export function HortasScreen(props) {
   const estado = useStore(getStores().horta);
@@ -62,7 +60,7 @@ export function HortasScreen(props) {
     if (carregando) {
       return (
         <View style={styles.estadoCentro}>
-          <ActivityIndicator size="large" color={COR_TEXTO} />
+          <ActivityIndicator size="large" color={CORES.TEXTO} />
           <Text style={styles.textoEstado}>A carregar as hortas...</Text>
         </View>
       );
@@ -106,6 +104,7 @@ export function HortasScreen(props) {
         titulo={textoAtualizar}
         onPress={carregarHortas}
         desativado={carregando}
+        estilo={styles.botaoSecundario}
       />
     </>
   );
@@ -131,8 +130,8 @@ export function HortasScreen(props) {
           <RefreshControl
             refreshing={aAtualizar}
             onRefresh={carregarHortas}
-            tintColor={COR_TEXTO}
-            colors={[COR_TEXTO]}
+            tintColor={CORES.TEXTO}
+            colors={[CORES.TEXTO]}
           />
         }
       />
@@ -143,13 +142,18 @@ export function HortasScreen(props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COR_FUNDO,
+    backgroundColor: CORES.FUNDO,
   },
   header: {
     paddingHorizontal: 16,
     paddingTop: 16,
     paddingBottom: 12,
-    marginBottom: 0,
+    marginBottom: 8,
+  },
+  botaoSecundario: {
+    backgroundColor: CORES.BOTAO_SECUNDARIO,
+    borderWidth: 1,
+    borderColor: CORES.BORDA_CAMPO,
   },
   listaContent: {
     paddingHorizontal: 16,
@@ -166,8 +170,9 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   textoEstado: {
-    color: COR_TEXTO,
+    color: CORES.TEXTO_SECUNDARIO,
     fontSize: 15,
+    lineHeight: 21,
     marginTop: 12,
     textAlign: 'center',
   },

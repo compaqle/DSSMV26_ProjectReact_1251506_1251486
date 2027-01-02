@@ -24,16 +24,7 @@ import {
 } from '../components';
 import { useStore } from '../flux';
 import { getDiarioOrdenado, getStores } from '../stores';
-
-const COR_FUNDO = '#000000';
-const COR_CARTAO = '#141414';
-const COR_VERDE = '#2E7D32';
-const COR_VERDE_ESCURO = '#1B5E20';
-const COR_AZUL = '#1565C0';
-const COR_PERIGO = '#B71C1C';
-const COR_TEXTO = '#FFFFFF';
-const COR_SECUNDARIA = '#CCCCCC';
-const COR_PLACEHOLDER = '#C8E6C9';
+import { CORES } from '../theme';
 
 function chaveRegisto(registo) {
   if (registo.id !== null && registo.id !== undefined) {
@@ -214,7 +205,7 @@ export function DiarioPlantaScreen(props) {
             value={texto}
             onChangeText={aoAlterarTexto}
             placeholder="Escreve o estado da planta, notas de crescimento..."
-            placeholderTextColor={COR_PLACEHOLDER}
+            placeholderTextColor={CORES.PLACEHOLDER}
             multiline={true}
             numberOfLines={4}
             textAlignVertical="top"
@@ -251,44 +242,47 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 16,
-    backgroundColor: COR_FUNDO,
+    backgroundColor: CORES.FUNDO,
   },
   conteudo: {
     paddingBottom: 24,
   },
   cartaoRega: {
-    backgroundColor: COR_CARTAO,
-    borderColor: COR_AZUL,
+    backgroundColor: CORES.CARTAO,
+    borderColor: CORES.BORDA,
     borderWidth: 1,
     borderRadius: 12,
     padding: 14,
     marginBottom: 16,
   },
   textoUltimaRega: {
-    color: COR_SECUNDARIA,
-    fontSize: 14,
+    color: CORES.TEXTO_SECUNDARIO,
+    fontSize: 13,
+    lineHeight: 19,
     marginBottom: 12,
   },
   botaoRegar: {
-    backgroundColor: COR_AZUL,
+    backgroundColor: CORES.AZUL,
   },
   cartaoFormulario: {
-    backgroundColor: COR_CARTAO,
-    borderColor: COR_VERDE,
+    backgroundColor: CORES.CARTAO,
+    borderColor: CORES.BORDA,
     borderWidth: 1,
     borderRadius: 12,
     padding: 14,
     marginBottom: 20,
   },
   label: {
-    color: COR_TEXTO,
+    color: CORES.TEXTO,
     fontSize: 14,
     fontWeight: '600',
     marginBottom: 8,
   },
   campoTexto: {
-    backgroundColor: COR_VERDE,
-    color: COR_TEXTO,
+    backgroundColor: CORES.CAMPO,
+    borderWidth: 1,
+    borderColor: CORES.BORDA_CAMPO,
+    color: CORES.TEXTO,
     fontSize: 15,
     paddingVertical: 12,
     paddingHorizontal: 14,
@@ -306,24 +300,29 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   botaoRemoverFoto: {
-    backgroundColor: COR_PERIGO,
+    backgroundColor: CORES.PERIGO_FUNDO,
+    borderWidth: 1,
+    borderColor: CORES.PERIGO_BORDA,
   },
   botaoCamera: {
-    backgroundColor: COR_VERDE_ESCURO,
+    backgroundColor: CORES.BOTAO_SECUNDARIO,
+    borderWidth: 1,
+    borderColor: CORES.BORDA_CAMPO,
     marginBottom: 10,
   },
   botaoGuardar: {
-    backgroundColor: COR_VERDE,
+    backgroundColor: CORES.VERDE,
   },
   tituloSecao: {
-    color: COR_TEXTO,
+    color: CORES.TEXTO,
     fontSize: 16,
     fontWeight: '700',
     marginBottom: 10,
   },
   textoVazio: {
-    color: COR_TEXTO,
+    color: CORES.TEXTO_SECUNDARIO,
     fontSize: 14,
+    lineHeight: 20,
     marginTop: 4,
   },
 });

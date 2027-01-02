@@ -1,9 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
-
-const COR_VERDE = '#2E7D32';
-const COR_TEXTO = '#FFFFFF';
-const COR_PLACEHOLDER = '#C8E6C9';
+import { CORES } from '../theme';
 
 export function CampoTexto(props) {
   return (
@@ -13,7 +10,7 @@ export function CampoTexto(props) {
         value={props.valor}
         onChangeText={props.onChangeText}
         placeholder={props.placeholder}
-        placeholderTextColor={COR_PLACEHOLDER}
+        placeholderTextColor={CORES.PLACEHOLDER}
         keyboardType={props.keyboardType}
         editable={props.editable}
         style={styles.campo}
@@ -27,14 +24,16 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   label: {
-    color: COR_TEXTO,
+    color: CORES.TEXTO,
     fontSize: 14,
     fontWeight: '600',
     marginBottom: 6,
   },
   campo: {
-    backgroundColor: COR_VERDE,
-    color: COR_TEXTO,
+    backgroundColor: CORES.CAMPO,
+    borderWidth: 1,
+    borderColor: CORES.BORDA_CAMPO,
+    color: CORES.TEXTO,
     fontSize: 15,
     paddingVertical: 12,
     paddingHorizontal: 14,

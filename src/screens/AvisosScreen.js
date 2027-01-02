@@ -26,11 +26,7 @@ import {
   getAvisosFiltrados,
   getStores,
 } from '../stores';
-
-const COR_FUNDO = '#000000';
-const COR_TEXTO = '#FFFFFF';
-const COR_NOTA_BG = '#1B1B1B';
-const COR_NOTA_TEXTO = '#CCCCCC';
+import { CORES } from '../theme';
 
 const OPCOES_TIPO = [
   { tipo: TiposAviso.TEMPERATURA_BAIXA, etiqueta: 'Frio', cor: '#1565C0' },
@@ -103,7 +99,7 @@ export function AvisosScreen(props) {
     if (carregando) {
       return (
         <View style={styles.estadoCentro}>
-          <ActivityIndicator size="large" color={COR_TEXTO} />
+          <ActivityIndicator size="large" color={CORES.TEXTO} />
           <Text style={styles.textoEstado}>
             A verificar avisos meteorológicos...
           </Text>
@@ -192,6 +188,7 @@ export function AvisosScreen(props) {
       titulo={textoAtualizar}
       onPress={carregarAvisosMeteorologicos}
       desativado={carregando}
+      estilo={styles.botaoSecundario}
     />
   );
 
@@ -218,8 +215,8 @@ export function AvisosScreen(props) {
           <RefreshControl
             refreshing={aAtualizar}
             onRefresh={carregarAvisosMeteorologicos}
-            tintColor={COR_TEXTO}
-            colors={[COR_TEXTO]}
+            tintColor={CORES.TEXTO}
+            colors={[CORES.TEXTO]}
           />
         }
       />
@@ -230,27 +227,35 @@ export function AvisosScreen(props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COR_FUNDO,
+    backgroundColor: CORES.FUNDO,
   },
   header: {
     paddingHorizontal: 16,
     paddingTop: 16,
     paddingBottom: 12,
-    marginBottom: 0,
+    marginBottom: 8,
+  },
+  botaoSecundario: {
+    backgroundColor: CORES.BOTAO_SECUNDARIO,
+    borderWidth: 1,
+    borderColor: CORES.BORDA_CAMPO,
   },
   erroWrapper: {
     paddingHorizontal: 16,
   },
   notaBox: {
-    backgroundColor: COR_NOTA_BG,
+    backgroundColor: CORES.CARTAO,
+    borderWidth: 1,
+    borderColor: CORES.BORDA,
     marginHorizontal: 16,
     marginBottom: 12,
     padding: 12,
     borderRadius: 10,
   },
   notaTexto: {
-    color: COR_NOTA_TEXTO,
+    color: CORES.TEXTO_SECUNDARIO,
     fontSize: 13,
+    lineHeight: 19,
   },
   listaContent: {
     paddingHorizontal: 16,
@@ -267,8 +272,9 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   textoEstado: {
-    color: COR_TEXTO,
+    color: CORES.TEXTO_SECUNDARIO,
     fontSize: 15,
+    lineHeight: 21,
     marginTop: 12,
     textAlign: 'center',
   },

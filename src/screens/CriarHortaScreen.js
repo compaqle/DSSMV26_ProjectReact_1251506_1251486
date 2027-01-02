@@ -13,8 +13,7 @@ import {
 import { BotaoAcao, CabecalhoEcra, CampoTexto, ErroBox } from '../components';
 import { useStore } from '../flux';
 import { getStores } from '../stores';
-
-const COR_FUNDO = '#000000';
+import { CORES } from '../theme';
 
 function lerCoordenadaNoIntervalo(valor, minimo, maximo) {
   const limpo = valor.trim().replace(',', '.');
@@ -147,6 +146,7 @@ export function CriarHortaScreen(props) {
             onPress={detetar}
             desativado={aCriar}
             carregando={aDetetarLocalizacao}
+            estilo={styles.botaoSecundario}
           />
         </View>
 
@@ -189,7 +189,7 @@ export function CriarHortaScreen(props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COR_FUNDO,
+    backgroundColor: CORES.FUNDO,
   },
   scrollContent: {
     padding: 16,
@@ -201,6 +201,11 @@ const styles = StyleSheet.create({
   },
   botaoLocalizacao: {
     marginBottom: 16,
+  },
+  botaoSecundario: {
+    backgroundColor: CORES.BOTAO_SECUNDARIO,
+    borderWidth: 1,
+    borderColor: CORES.BORDA_CAMPO,
   },
   coordenadaCol: {
     flex: 1,

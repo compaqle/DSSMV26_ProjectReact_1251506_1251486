@@ -1,11 +1,6 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-
-const COR_INATIVO_BG = '#1B1B1B';
-const COR_INATIVO_BORDA = '#424242';
-const COR_TODOS_ATIVO = '#2E7D32';
-const COR_TEXTO_ATIVO = '#FFFFFF';
-const COR_TEXTO_INATIVO = '#CCCCCC';
+import { CORES } from '../theme';
 
 export function FiltroTiposAviso(props) {
   const todosAtivo = props.tiposSelecionados.length === 0;
@@ -16,8 +11,8 @@ export function FiltroTiposAviso(props) {
     estiloChipTodos = [
       styles.chip,
       {
-        backgroundColor: COR_TODOS_ATIVO,
-        borderColor: COR_TODOS_ATIVO,
+        backgroundColor: CORES.VERDE,
+        borderColor: CORES.VERDE,
       },
     ];
     estiloTextoTodos = [styles.textoChip, styles.textoAtivo];
@@ -93,21 +88,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 18,
-    borderWidth: 1.5,
+    borderWidth: 1,
   },
   chipInativo: {
-    backgroundColor: COR_INATIVO_BG,
-    borderColor: COR_INATIVO_BORDA,
+    backgroundColor: CORES.CARTAO,
+    borderColor: CORES.BORDA_CAMPO,
   },
   textoChip: {
     fontSize: 13,
   },
   textoAtivo: {
-    color: COR_TEXTO_ATIVO,
+    color: CORES.TEXTO,
     fontWeight: '700',
   },
   textoInativo: {
-    color: COR_TEXTO_INATIVO,
+    color: CORES.TEXTO_SECUNDARIO,
     fontWeight: '600',
   },
 });

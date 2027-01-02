@@ -16,11 +16,7 @@ import {
 } from '../components';
 import { useStore } from '../flux';
 import { getCuidadosPorPid, getStores } from '../stores';
-
-const COR_FUNDO = '#000000';
-const COR_TEXTO = '#FFFFFF';
-const COR_VERDE = '#2E7D32';
-const COR_PERIGO = '#B71C1C';
+import { CORES } from '../theme';
 
 function formatarUltimaRega(ultimaRega) {
   if (typeof ultimaRega !== 'number' || ultimaRega <= 0) {
@@ -109,7 +105,7 @@ export function DetalhePlantaScreen(props) {
   } else if (carregandoDetalhe && cuidados === null) {
     blocoCuidados = (
       <View style={styles.estadoCentro}>
-        <ActivityIndicator size="large" color={COR_TEXTO} />
+        <ActivityIndicator size="large" color={CORES.TEXTO} />
         <Text style={styles.textoEstado}>
           A carregar os detalhes da espécie...
         </Text>
@@ -174,30 +170,33 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 16,
-    backgroundColor: COR_FUNDO,
+    backgroundColor: CORES.FUNDO,
   },
   conteudo: {
     paddingBottom: 24,
   },
   cartaoResumo: {
-    backgroundColor: COR_VERDE,
+    backgroundColor: CORES.CARTAO,
+    borderWidth: 1,
+    borderColor: CORES.BORDA,
     padding: 16,
     borderRadius: 12,
-    marginBottom: 16,
+    marginBottom: 18,
   },
   nome: {
-    color: COR_TEXTO,
+    color: CORES.TEXTO,
     fontSize: 20,
     fontWeight: '700',
     marginBottom: 6,
   },
   detalhe: {
-    color: COR_TEXTO,
-    fontSize: 14,
+    color: CORES.TEXTO_SECUNDARIO,
+    fontSize: 13,
+    lineHeight: 19,
     marginTop: 4,
   },
   tituloSecao: {
-    color: COR_TEXTO,
+    color: CORES.TEXTO,
     fontSize: 16,
     fontWeight: '700',
     marginBottom: 10,
@@ -207,16 +206,19 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   textoEstado: {
-    color: COR_TEXTO,
+    color: CORES.TEXTO_SECUNDARIO,
     fontSize: 14,
+    lineHeight: 20,
     marginBottom: 16,
   },
   botaoDiario: {
-    backgroundColor: COR_VERDE,
+    backgroundColor: CORES.VERDE,
     marginTop: 12,
   },
   botaoApagar: {
-    backgroundColor: COR_PERIGO,
-    marginTop: 8,
+    backgroundColor: CORES.PERIGO_FUNDO,
+    borderWidth: 1,
+    borderColor: CORES.PERIGO_BORDA,
+    marginTop: 10,
   },
 });

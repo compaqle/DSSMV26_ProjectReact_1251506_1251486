@@ -4,10 +4,7 @@ import { carregarHortas, carregarTodasPlantas } from '../actions';
 import { BotaoAcao, ErroBox } from '../components';
 import { useStore } from '../flux';
 import { getStores, getTotalHortas, getTotalPlantas } from '../stores';
-
-const COR_FUNDO = '#000000';
-const COR_TEXTO = '#FFFFFF';
-const COR_ROXO = '#6A1B9A';
+import { CORES } from '../theme';
 
 function formatarContagem(total, carregando, erro) {
   if (carregando && total === 0) {
@@ -112,27 +109,29 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 32,
-    backgroundColor: COR_FUNDO,
+    backgroundColor: CORES.FUNDO,
   },
   titulo: {
-    color: COR_TEXTO,
-    fontSize: 28,
+    color: CORES.TEXTO,
+    fontSize: 30,
     fontWeight: '700',
     textAlign: 'center',
-    marginBottom: 16,
+    marginBottom: 20,
   },
   resumo: {
     alignItems: 'center',
-    marginBottom: 24,
+    marginBottom: 28,
     gap: 8,
   },
   textoResumo: {
-    color: COR_TEXTO,
-    backgroundColor: COR_ROXO,
-    fontSize: 16,
+    color: CORES.TEXTO_SECUNDARIO,
+    backgroundColor: CORES.CARTAO,
+    borderWidth: 1,
+    borderColor: CORES.BORDA,
+    fontSize: 15,
     paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderRadius: 8,
+    paddingVertical: 8,
+    borderRadius: 10,
   },
   erroWrapper: {
     alignSelf: 'stretch',

@@ -1,8 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-
-const COR_VERDE = '#2E7D32';
-const COR_TEXTO = '#FFFFFF';
+import { CORES } from '../theme';
 
 export function EspecieCard(props) {
   function escolher() {
@@ -24,9 +22,11 @@ export function EspecieCard(props) {
 
 const styles = StyleSheet.create({
   cartao: {
-    backgroundColor: COR_VERDE,
+    backgroundColor: CORES.CARTAO,
+    borderWidth: 1,
+    borderColor: CORES.BORDA,
     padding: 14,
-    borderRadius: 10,
+    borderRadius: 12,
     marginBottom: 10,
   },
   linhaTitulo: {
@@ -35,13 +35,13 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   nome: {
-    color: COR_TEXTO,
+    color: CORES.TEXTO,
     fontSize: 15,
     fontWeight: '600',
     flexShrink: 1,
   },
   escolher: {
-    color: COR_TEXTO,
+    color: CORES.VERDE_TEXTO,
     fontSize: 14,
     fontWeight: '600',
     marginLeft: 12,

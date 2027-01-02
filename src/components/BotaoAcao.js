@@ -1,8 +1,6 @@
 import React from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
-
-const COR_VERDE = '#2E7D32';
-const COR_TEXTO = '#FFFFFF';
+import { CORES } from '../theme';
 
 export function BotaoAcao(props) {
   const aCarregar = props.carregando === true;
@@ -13,7 +11,7 @@ export function BotaoAcao(props) {
 
   let conteudo = <Text style={styles.texto}>{props.titulo}</Text>;
   if (aCarregar) {
-    conteudo = <ActivityIndicator size="small" color={COR_TEXTO} />;
+    conteudo = <ActivityIndicator size="small" color={CORES.TEXTO} />;
   }
 
   return (
@@ -29,7 +27,7 @@ export function BotaoAcao(props) {
 
 const styles = StyleSheet.create({
   botao: {
-    backgroundColor: COR_VERDE,
+    backgroundColor: CORES.VERDE,
     paddingVertical: 12,
     paddingHorizontal: 18,
     borderRadius: 10,
@@ -37,7 +35,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   texto: {
-    color: COR_TEXTO,
+    color: CORES.TEXTO,
     fontSize: 15,
     fontWeight: '600',
   },

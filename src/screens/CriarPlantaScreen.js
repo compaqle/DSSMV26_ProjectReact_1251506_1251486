@@ -23,9 +23,7 @@ import {
 } from '../components';
 import { useStore } from '../flux';
 import { getNomeEspecie, getStores } from '../stores';
-
-const COR_FUNDO = '#000000';
-const COR_TEXTO = '#FFFFFF';
+import { CORES } from '../theme';
 
 function chaveEspecie(especie) {
   return String(especie.pid);
@@ -114,7 +112,7 @@ export function CriarPlantaScreen(props) {
     if (especieState.carregando) {
       return (
         <View style={styles.estadoCentro}>
-          <ActivityIndicator size="large" color={COR_TEXTO} />
+          <ActivityIndicator size="large" color={CORES.TEXTO} />
           <Text style={styles.textoEstado}>A pesquisar espécies...</Text>
         </View>
       );
@@ -213,19 +211,22 @@ export function CriarPlantaScreen(props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COR_FUNDO,
+    backgroundColor: CORES.FUNDO,
   },
   scrollContent: {
     padding: 16,
     paddingBottom: 32,
   },
   subtitulo: {
-    color: COR_TEXTO,
+    color: CORES.TEXTO_SECUNDARIO,
     fontSize: 14,
     marginBottom: 16,
   },
   botaoProcurar: {
     alignSelf: 'flex-start',
+    backgroundColor: CORES.BOTAO_SECUNDARIO,
+    borderWidth: 1,
+    borderColor: CORES.BORDA_CAMPO,
     marginBottom: 12,
   },
   estadoCentro: {
@@ -233,8 +234,9 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   textoEstado: {
-    color: COR_TEXTO,
+    color: CORES.TEXTO_SECUNDARIO,
     fontSize: 14,
+    lineHeight: 20,
     marginTop: 8,
     textAlign: 'center',
   },

@@ -19,8 +19,7 @@ import {
   getStores,
   iniciarStores,
 } from './src/stores';
-
-const COR_FUNDO = '#000000';
+import { CORES } from './src/theme';
 
 const ECRAS = Object.freeze({
   MENU: 'MENU',
@@ -194,7 +193,7 @@ function AppContent() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="light-content" backgroundColor={COR_FUNDO} />
+      <StatusBar barStyle="light-content" backgroundColor={CORES.FUNDO} />
       {conteudo}
     </SafeAreaView>
   );
@@ -211,6 +210,6 @@ export default function App() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: COR_FUNDO,
+    backgroundColor: CORES.FUNDO,
   },
 });

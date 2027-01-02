@@ -1,10 +1,6 @@
 import React from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
-
-const COR_CARTAO = '#1B1B1B';
-const COR_BORDA = '#2E7D32';
-const COR_TEXTO = '#FFFFFF';
-const COR_ROTULO = '#A5D6A7';
+import { CORES } from '../theme';
 
 function formatarIntervalo(min, max, unidade) {
   if (min === null && max === null) {
@@ -117,9 +113,9 @@ export function CuidadosEspecieCard(props) {
 
 const styles = StyleSheet.create({
   cartao: {
-    backgroundColor: COR_CARTAO,
+    backgroundColor: CORES.CARTAO,
     borderWidth: 1,
-    borderColor: COR_BORDA,
+    borderColor: CORES.BORDA,
     borderRadius: 12,
     padding: 16,
     marginBottom: 16,
@@ -134,17 +130,18 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   rotulo: {
-    color: COR_ROTULO,
+    color: CORES.TEXTO_SECUNDARIO,
     fontSize: 13,
     fontWeight: '600',
   },
   valor: {
-    color: COR_TEXTO,
+    color: CORES.TEXTO,
     fontSize: 15,
     marginTop: 2,
   },
   vazio: {
-    color: COR_TEXTO,
+    color: CORES.TEXTO_SECUNDARIO,
     fontSize: 14,
+    lineHeight: 20,
   },
 });

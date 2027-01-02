@@ -1,9 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { CORES } from '../theme';
 import { BotaoAcao } from './BotaoAcao';
-
-const COR_ERRO = '#B3261E';
-const COR_TEXTO = '#FFFFFF';
 
 export function ErroBox(props) {
   let botaoRepetir = null;
@@ -27,14 +25,17 @@ export function ErroBox(props) {
 
 const styles = StyleSheet.create({
   caixa: {
-    backgroundColor: COR_ERRO,
+    backgroundColor: CORES.ERRO_FUNDO,
+    borderWidth: 1,
+    borderColor: CORES.ERRO_BORDA,
     padding: 14,
     borderRadius: 10,
     marginBottom: 16,
   },
   mensagem: {
-    color: COR_TEXTO,
+    color: CORES.TEXTO,
     fontSize: 14,
+    lineHeight: 20,
   },
   botao: {
     marginTop: 10,

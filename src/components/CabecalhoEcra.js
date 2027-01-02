@@ -1,8 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { CORES } from '../theme';
 import { BotaoVoltar } from './BotaoVoltar';
-
-const COR_TEXTO = '#FFFFFF';
 
 export function CabecalhoEcra(props) {
   let blocoAcoes = null;
@@ -29,6 +28,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: CORES.DIVISOR,
     marginBottom: 20,
   },
   esquerda: {
@@ -37,7 +39,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   titulo: {
-    color: COR_TEXTO,
+    color: CORES.TEXTO,
     fontSize: 20,
     fontWeight: '700',
     marginLeft: 12,

@@ -1,9 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { CORES } from '../theme';
 
-const COR_CARTAO = '#1B1B1B';
-const COR_TEXTO = '#FFFFFF';
-const COR_SECUNDARIA = '#CCCCCC';
 const COR_FRIO = '#1565C0';
 const COR_CALOR = '#D84315';
 const COR_HUMIDADE_ALTA = '#00695C';
@@ -81,9 +79,11 @@ export function AvisoCard(props) {
 
 const styles = StyleSheet.create({
   cartao: {
-    backgroundColor: COR_CARTAO,
+    backgroundColor: CORES.CARTAO,
+    borderWidth: 1,
+    borderColor: CORES.BORDA,
     borderRadius: 12,
-    borderLeftWidth: 5,
+    borderLeftWidth: 4,
     padding: 16,
     marginBottom: 12,
   },
@@ -100,28 +100,29 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   etiquetaTexto: {
-    color: COR_TEXTO,
+    color: CORES.TEXTO,
     fontSize: 12,
     fontWeight: '700',
   },
   data: {
-    color: COR_SECUNDARIA,
+    color: CORES.TEXTO_SECUNDARIO,
     fontSize: 13,
     fontWeight: '600',
   },
   planta: {
-    color: COR_TEXTO,
+    color: CORES.TEXTO,
     fontSize: 17,
     fontWeight: '700',
   },
   horta: {
-    color: COR_SECUNDARIA,
+    color: CORES.TEXTO_SECUNDARIO,
     fontSize: 13,
     marginTop: 2,
   },
   mensagem: {
-    color: COR_TEXTO,
+    color: CORES.TEXTO,
     fontSize: 14,
+    lineHeight: 20,
     marginTop: 8,
   },
 });
