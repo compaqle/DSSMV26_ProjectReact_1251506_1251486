@@ -1,7 +1,7 @@
 import { ActionTypes, AppDispatcher } from '../flux';
 import { createHorta, fetchHortas, obterCoordenadas } from '../services';
 
-function extrairMensagemErro(erroRecebido) {
+function mensagemDeErro(erroRecebido, mensagemPorOmissao) {
   if (
     erroRecebido !== null &&
     erroRecebido !== undefined &&
@@ -11,7 +11,7 @@ function extrairMensagemErro(erroRecebido) {
     return erroRecebido.message;
   }
 
-  return null;
+  return mensagemPorOmissao;
 }
 
 export async function carregarHortas() {
@@ -28,7 +28,7 @@ export async function carregarHortas() {
   } catch (error) {
     AppDispatcher.dispatch({
       type: ActionTypes.HORTA_ERRO,
-      erro: extrairMensagemErro(error),
+      erro: mensagemDeErro(error, 'Erro ao carregar as hortas.'),
     });
   }
 }
@@ -48,7 +48,7 @@ export async function adicionarHorta(dadosHorta) {
   } catch (error) {
     AppDispatcher.dispatch({
       type: ActionTypes.HORTA_CRIAR_ERRO,
-      erro: extrairMensagemErro(error),
+      erro: mensagemDeErro(error, 'Erro ao criar a horta.'),
     });
     return false;
   }
@@ -75,7 +75,7 @@ export async function detetarLocalizacao() {
   } catch (error) {
     AppDispatcher.dispatch({
       type: ActionTypes.HORTA_LOCALIZACAO_ERRO,
-      erro: extrairMensagemErro(error),
+      erro: mensagemDeErro(error, 'Não foi possível obter a localização.'),
     });
     return null;
   }

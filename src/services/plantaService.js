@@ -143,6 +143,18 @@ export function mapPlantaToDto(planta) {
   return dto;
 }
 
+export async function fetchTodasPlantas() {
+  const data = await restDbGet('/planta');
+
+  if (!Array.isArray(data)) {
+    return [];
+  }
+
+  return data.map(function mapear(dto) {
+    return mapPlantaFromDto(dto);
+  });
+}
+
 export async function fetchPlantas(hortaId) {
   if (hortaId === null || hortaId === undefined || hortaId === '') {
     return [];

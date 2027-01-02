@@ -157,6 +157,14 @@ export function getHortaSelecionada(state) {
   return horta;
 }
 
+export function getTotalHortas(state) {
+  if (!Array.isArray(state.hortas)) {
+    return 0;
+  }
+
+  return state.hortas.length;
+}
+
 export function criarHortaStore() {
   return new FluxStore(AppDispatcher, hortaReducer, initialState);
 }

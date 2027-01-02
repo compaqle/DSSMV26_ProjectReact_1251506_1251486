@@ -14,6 +14,7 @@ export {
   createPlanta,
   deletePlanta,
   fetchPlantas,
+  fetchTodasPlantas,
   mapPlantaFromDto,
   mapPlantaToDto,
   updatePlanta,

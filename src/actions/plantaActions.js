@@ -3,6 +3,7 @@ import {
   createPlanta,
   deletePlanta,
   fetchPlantas,
+  fetchTodasPlantas,
   tirarFoto,
   updatePlanta,
 } from '../services';
@@ -35,6 +36,26 @@ function obterDiarioAtual(planta) {
   }
 
   return [];
+}
+
+export async function carregarTodasPlantas() {
+  AppDispatcher.dispatch({
+    type: ActionTypes.PLANTA_CARREGAR,
+  });
+
+  try {
+    const plantas = await fetchTodasPlantas();
+    AppDispatcher.dispatch({
+      type: ActionTypes.PLANTA_CARREGADA,
+      hortaId: null,
+      plantas,
+    });
+  } catch (error) {
+    AppDispatcher.dispatch({
+      type: ActionTypes.PLANTA_ERRO,
+      erro: mensagemDeErro(error, 'Erro ao carregar as plantas.'),
+    });
+  }
 }
 
 export async function carregarPlantas(hortaId) {
@@ -125,6 +146,40 @@ export async function capturarFotoDiario() {
       erro: mensagemDeErro(error, 'Não foi possível tirar a fotografia.'),
     });
     return null;
+  }
+}
+
+export async function registarRegaPlanta(planta) {
+  AppDispatcher.dispatch({
+    type: ActionTypes.PLANTA_REGAR,
+  });
+
+  try {
+    const agora = Date.now();
+    const diarioAtual = Array.isArray(planta.diario) ? planta.diario : [];
+    const registoRega = {
+      texto: 'Planta regada',
+      dataHora: agora,
+      fotoBase64: '',
+    };
+
+    const plantaAtualizada = await updatePlanta({
+      ...planta,
+      ultimaRega: agora,
+      diario: [...diarioAtual, registoRega],
+    });
+
+    AppDispatcher.dispatch({
+      type: ActionTypes.PLANTA_REGADA,
+      planta: plantaAtualizada,
+    });
+    return true;
+  } catch (error) {
+    AppDispatcher.dispatch({
+      type: ActionTypes.REGISTO_ERRO,
+      erro: mensagemDeErro(error, 'Não foi possível registar a rega.'),
+    });
+    return false;
   }
 }
 

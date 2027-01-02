@@ -173,6 +173,7 @@ function plantaReducer(state = initialState, action) {
         ...state,
         erroCriar: null,
       };
+    case ActionTypes.PLANTA_REGAR:
     case ActionTypes.REGISTO_ADICIONAR:
     case ActionTypes.REGISTO_REMOVER:
       return {
@@ -180,6 +181,7 @@ function plantaReducer(state = initialState, action) {
         aAtualizarDiario: true,
         erroRegisto: null,
       };
+    case ActionTypes.PLANTA_REGADA:
     case ActionTypes.REGISTO_ADICIONADO:
     case ActionTypes.REGISTO_REMOVIDO:
       return {
@@ -252,6 +254,14 @@ export function getDiarioOrdenado(planta) {
   return [...planta.diario].sort(function maisRecentePrimeiro(a, b) {
     return dataHoraOuZero(b) - dataHoraOuZero(a);
   });
+}
+
+export function getTotalPlantas(state) {
+  if (!Array.isArray(state.plantas)) {
+    return 0;
+  }
+
+  return state.plantas.length;
 }
 
 export function criarPlantaStore() {

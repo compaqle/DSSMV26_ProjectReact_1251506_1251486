@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   Alert,
   Image,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -12,6 +13,7 @@ import {
   adicionarRegistoDiario,
   capturarFotoDiario,
   limparErroRegisto,
+  registarRegaPlanta,
   removerRegistoDiario,
 } from '../actions';
 import {
@@ -27,8 +29,10 @@ const COR_FUNDO = '#000000';
 const COR_CARTAO = '#141414';
 const COR_VERDE = '#2E7D32';
 const COR_VERDE_ESCURO = '#1B5E20';
+const COR_AZUL = '#1565C0';
 const COR_PERIGO = '#B71C1C';
 const COR_TEXTO = '#FFFFFF';
+const COR_SECUNDARIA = '#CCCCCC';
 const COR_PLACEHOLDER = '#C8E6C9';
 
 function chaveRegisto(registo) {
@@ -37,6 +41,15 @@ function chaveRegisto(registo) {
   }
 
   return `${registo.dataHora}-${registo.texto}`;
+}
+
+function formatarUltimaRega(ultimaRega) {
+  if (typeof ultimaRega !== 'number' || ultimaRega <= 0) {
+    return 'Ainda não registada.';
+  }
+
+  const data = new Date(ultimaRega);
+  return data.toLocaleString('pt-PT');
 }
 
 export function DiarioPlantaScreen(props) {
@@ -73,6 +86,11 @@ export function DiarioPlantaScreen(props) {
     setFotoBase64('');
   }
 
+  async function registarRega() {
+    setErroValidacao(null);
+    await registarRegaPlanta(planta);
+  }
+
   async function guardarRegisto() {
     if (texto.trim() === '' && fotoBase64 === '') {
       setErroValidacao('Escreve uma nota ou tira uma fotografia para guardar.');
@@ -88,20 +106,27 @@ export function DiarioPlantaScreen(props) {
   }
 
   function pedirConfirmacaoApagar(registo) {
-    Alert.alert(
-      'Apagar registo',
-      'Tens a certeza que queres apagar este registo do diário?',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Apagar',
-          style: 'destructive',
-          onPress: function confirmarApagar() {
-            removerRegistoDiario(planta, registo);
-          },
+    const mensagem = 'Tens a certeza que queres apagar este registo do diário?';
+    if (Platform.OS === 'web') {
+      if (
+        typeof globalThis.confirm === 'function' &&
+        globalThis.confirm(mensagem)
+      ) {
+        removerRegistoDiario(planta, registo);
+      }
+      return;
+    }
+
+    Alert.alert('Apagar registo', mensagem, [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Apagar',
+        style: 'destructive',
+        onPress: function confirmarApagar() {
+          removerRegistoDiario(planta, registo);
         },
-      ],
-    );
+      },
+    ]);
   }
 
   const registos = getDiarioOrdenado(planta);
@@ -167,6 +192,20 @@ export function DiarioPlantaScreen(props) {
         keyboardShouldPersistTaps="handled">
         {blocoErro}
 
+        <View style={styles.cartaoRega}>
+          <Text style={styles.label}>Rega da planta</Text>
+          <Text style={styles.textoUltimaRega}>
+            Última rega: {formatarUltimaRega(planta.ultimaRega)}
+          </Text>
+          <BotaoAcao
+            titulo="Registar rega"
+            onPress={registarRega}
+            carregando={aAtualizarDiario}
+            desativado={aAtualizarDiario}
+            estilo={styles.botaoRegar}
+          />
+        </View>
+
         <View style={styles.cartaoFormulario}>
           <Text style={styles.label}>
             Novo registo (associado ao dia de hoje)
@@ -216,6 +255,22 @@ const styles = StyleSheet.create({
   },
   conteudo: {
     paddingBottom: 24,
+  },
+  cartaoRega: {
+    backgroundColor: COR_CARTAO,
+    borderColor: COR_AZUL,
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 14,
+    marginBottom: 16,
+  },
+  textoUltimaRega: {
+    color: COR_SECUNDARIA,
+    fontSize: 14,
+    marginBottom: 12,
+  },
+  botaoRegar: {
+    backgroundColor: COR_AZUL,
   },
   cartaoFormulario: {
     backgroundColor: COR_CARTAO,

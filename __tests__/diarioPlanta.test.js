@@ -54,6 +54,47 @@ describe('Diário da Planta — PlantaStore e plantaService', function testarDia
     expect(store.getState().plantas[0].diario).toHaveLength(0);
   });
 
+  test('regista a rega atualizando ultimaRega e o diário na PlantaStore', function testarRegaStore() {
+    const store = criarPlantaStore();
+
+    const plantaInicial = {
+      id: 'p1',
+      hortaId: 'h1',
+      nome: 'Tomate',
+      especie: 'Lycopersicon esculentum',
+      pid: 'lycopersicon esculentum',
+      ultimaRega: 0,
+      diario: [],
+    };
+
+    AppDispatcher.dispatch({
+      type: ActionTypes.PLANTA_CARREGADA,
+      hortaId: 'h1',
+      plantas: [plantaInicial],
+    });
+
+    AppDispatcher.dispatch({ type: ActionTypes.PLANTA_REGAR });
+    expect(store.getState().aAtualizarDiario).toBe(true);
+    expect(store.getState().erroRegisto).toBeNull();
+
+    const agora = 1700000500000;
+    const plantaRegada = {
+      ...plantaInicial,
+      ultimaRega: agora,
+      diario: [{ texto: 'Planta regada', dataHora: agora, fotoBase64: '' }],
+    };
+
+    AppDispatcher.dispatch({
+      type: ActionTypes.PLANTA_REGADA,
+      planta: plantaRegada,
+    });
+
+    expect(store.getState().aAtualizarDiario).toBe(false);
+    expect(store.getState().plantas[0].ultimaRega).toBe(agora);
+    expect(store.getState().plantas[0].diario).toHaveLength(1);
+    expect(store.getState().plantas[0].diario[0].texto).toBe('Planta regada');
+  });
+
   test('guarda e limpa erros de registo e câmara na PlantaStore', function testarErros() {
     const store = criarPlantaStore();
 
