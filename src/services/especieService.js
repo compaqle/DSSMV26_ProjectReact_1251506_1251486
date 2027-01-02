@@ -5,6 +5,8 @@ const TOKEN_MARGEM_MS = 60000;
 
 let tokenEmMemoria = null;
 let tokenExpiraEm = 0;
+const cachePesquisas = {};
+const cacheDetalhesPorPid = {};
 
 async function pedidoHttp(metodo, caminho, corpo, headersExtra) {
   const config = getOpenPlantbookConfig();
@@ -150,6 +152,11 @@ export async function fetchEspecies(termo) {
     return [];
   }
 
+  const chave = termoLimpo.toLowerCase();
+  if (Object.prototype.hasOwnProperty.call(cachePesquisas, chave)) {
+    return cachePesquisas[chave];
+  }
+
   const token = await obterToken();
 
   const resposta = await pedidoHttp(
@@ -173,7 +180,9 @@ export async function fetchEspecies(termo) {
     },
   ]
   */
-  return mapearResposta(resposta);
+  const especies = mapearResposta(resposta);
+  cachePesquisas[chave] = especies;
+  return especies;
 }
 
 function numeroOuNulo(valor) {
@@ -222,6 +231,11 @@ export async function fetchDetalheEspecie(pid) {
     return null;
   }
 
+  const chave = pidLimpo.toLowerCase();
+  if (Object.prototype.hasOwnProperty.call(cacheDetalhesPorPid, chave)) {
+    return cacheDetalhesPorPid[chave];
+  }
+
   const token = await obterToken();
   const pidCodificado = encodeURIComponent(pidLimpo);
 
@@ -249,5 +263,9 @@ export async function fetchDetalheEspecie(pid) {
     imagemUrl: 'https://...',
   }
   */
-  return mapCuidadosFromDto(resposta);
+  const cuidados = mapCuidadosFromDto(resposta);
+  if (cuidados !== null) {
+    cacheDetalhesPorPid[chave] = cuidados;
+  }
+  return cuidados;
 }
